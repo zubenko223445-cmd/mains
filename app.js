@@ -449,8 +449,7 @@ function selectFormat(format) {
   $('#format-description').textContent = item.description;
   $('#format-guide').textContent = item.guide;
   $('#format-script').textContent = item.script;
-  $('#download-png').href = '/brand/overlays/' + format + '.png';
-  $('#download-svg').href = '/brand/overlays/' + format + '.svg';
+  $('#download-svg').href = '/brand/campaign/' + format + '-overlay.svg';
   $('#copy-overlay').textContent = format === 'twitch' ? 'Скопировать URL для OBS' : 'Скопировать URL анимации';
   $('#replay-overlay').hidden = format === 'twitch';
 }

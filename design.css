@@ -243,3 +243,12 @@ main.shell { padding-top: clamp(18px, 3vw, 36px); padding-bottom: 54px; }
   .partner-hero { grid-template-columns: 1fr; }
   .partner-hero img { display: none; }
 }
+
+/* Campaign gallery */
+.campaign-heading { margin: 36px 0 16px; }
+.campaign-heading h2 { margin: 5px 0; }
+.campaign-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+.campaign-card { overflow: hidden; border: 1px solid var(--line); background: #1d2033; border-radius: 18px; }
+.campaign-card img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.campaign-card > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px; flex-wrap: wrap; }
+@media (max-width: 700px) { .campaign-grid { grid-template-columns: 1fr; } }
