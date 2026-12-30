@@ -2,7 +2,7 @@
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Лотбокс — маркетплейс игровых товаров</title>
-<meta name="claude:search" content="Прототип игрового маркетплейса: поиск игр и товаров с подсказками, фильтры предложений, страницы игр, избранное, корзина и история заказов. Светлый интерфейс с фиолетовым акцентом и тёмной темой. Все данные демонстрационные.">
+<meta name="claude:search" content="Прототип игрового маркетплейса: поиск игр и товаров с подсказками, фильтры предложений, страницы игр, избранное, корзина и история заказов. Светлый интерфейс с фиолетовым акцентом и тёмной темой. Данные хранятся в браузере.">
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f3f4f9;--card:#fff;--ink:#1d202c;--mute:#5b6072;--line:#dfe1ea;--acc:#5a2fe0;--on:#fff;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
@@ -205,7 +205,7 @@ footer{background:var(--card)}
 <div class="card body"><h3>Удобный поиск</h3>Фильтры по игре, платформе, региону и цене.</div></div></section>
 <section class="card body"><h2>Продаёшь игровые товары?</h2><p>Размести предложение: игра, категория, цена. Остальное можно добавить позже.</p><button class="pri" data-act="sell">Разместить предложение</button></section>
 </main>
-<footer><div class="wrap"><button data-info="rules">Правила</button><button data-info="support">Поддержка</button><button data-info="news">Новости</button><button data-info="social">Соцсети</button><p class="mute">Демо-макет. Игры, продавцы и цены вымышлены, оплата не проводится.</p></div></footer>
+<footer><div class="wrap"><button data-info="rules">Правила</button><button data-info="support">Поддержка</button><button data-info="news">Новости</button><button data-info="social">Соцсети</button><p class="mute">Игры, продавцы и цены вымышлены, оплата не проводится.</p></div></footer>
 <dialog id="dlg"><div id="dc"></div><form method="dialog"><button>Закрыть</button></form></dialog><div id="toast" role="status" hidden></div>
 <script>
 const $=s=>document.querySelector(s);
@@ -306,18 +306,18 @@ document.addEventListener('click',e=>{
  if(d.fav){const i=+d.fav;fav.has(i)?fav.delete(i):fav.add(i);$('#dlg').close();render()}
  if(d.view){const o=O[d.view];show(`${productCover(o)}<h2>${esc(o.n)}</h2><p>${C[o.c]}, ${o.pl}, ${o.r}<br>Продавец ${esc(o.s[0])}: ★ ${o.s[1]}, отзывов ${o.s[4]}, сделок ${o.s[2]}</p>${o.description?'<p class="listing-description">'+esc(o.description)+'</p>':''}<p class="price">${money(o.p)}</p><button class="pri" data-add="${o.id}">В корзину</button>`)}
  if(d.add){cart.push(O[d.add]);$('#dlg').close();render();toast('Добавлено в корзину')}
- if(d.act=='cart')show('<h2>Корзина</h2>'+list(cart.map((o,i)=>`<p>${esc(o.n)}: ${money(o.p)} <button data-del="${i}">Убрать</button></p>`),'Корзина пуста. Выбери предложение в каталоге.')+(cart.length?`<p>Итого: <b>${money(cart.reduce((s,o)=>s+o.p,0))}</b></p><button class="pri" data-act="buy">Оформить демо-заказ</button>`:''));
+ if(d.act=='cart')show('<h2>Корзина</h2>'+list(cart.map((o,i)=>`<p>${esc(o.n)}: ${money(o.p)} <button data-del="${i}">Убрать</button></p>`),'Корзина пуста. Выбери предложение в каталоге.')+(cart.length?`<p>Итого: <b>${money(cart.reduce((s,o)=>s+o.p,0))}</b></p><button class="pri" data-act="buy">Оформить заказ</button>`:''));
  if(d.del){cart.splice(d.del,1);render();$('[data-act=cart]').click()}
- if(d.act=='buy'){orders.push(...cart);cart=[];render();$('#dlg').close();toast('Демо-заказ оформлен')}
+ if(d.act=='buy'){orders.push(...cart);cart=[];render();$('#dlg').close();toast('Заказ сохранён локально')}
  if(d.act=='fav')show('<h2>Избранное</h2>'+list(O.filter(o=>fav.has(o.id)).map(row),'Нажми ♡ у предложения, чтобы сохранить его.'));
  if(d.act=='me')show('<h2>Личный кабинет</h2><h3>История заказов</h3>'+list(orders.map(o=>`<p>${esc(o.n)}: ${money(o.p)}, ожидает выдачи</p>`),'Заказов пока нет.')+'<h3>Мои предложения</h3>'+list(mine.map(m=>`<p>${m}: на проверке</p>`),'Ты ещё ничего не разместил.'));
- if(d.act=='login'||d.act=='reg')show(`<h2>${d.act=='reg'?'Создать аккаунт':'Войти'}</h2><p class="mute">Демо: данные никуда не отправляются, не вводи настоящий пароль.</p><input type="email" aria-label="Эл. почта" placeholder="Эл. почта"><input type="password" aria-label="Пароль" placeholder="Пароль"><button class="pri" data-act="auth" data-flow="${d.act}">Продолжить</button>${socialButtons()}<p class="auth-switch">${d.act=='login'?'Нет аккаунта?':'Уже есть аккаунт?'} <button type="button" class="auth-link" data-act="${d.act=='login'?'reg':'login'}">${d.act=='login'?'Зарегистрироваться':'Войти'}</button></p>`);
+ if(d.act=='login'||d.act=='reg')show(`<h2>${d.act=='reg'?'Создать аккаунт':'Войти'}</h2><p class="mute">Вход пока недоступен. Не вводи настоящий пароль.</p><input type="email" aria-label="Эл. почта" placeholder="Эл. почта"><input type="password" aria-label="Пароль" placeholder="Пароль"><button class="pri" data-act="auth" data-flow="${d.act}">Продолжить</button><p class="auth-switch">${d.act=='login'?'Нет аккаунта?':'Уже есть аккаунт?'} <button type="button" class="auth-link" data-act="${d.act=='login'?'reg':'login'}">${d.act=='login'?'Зарегистрироваться':'Войти'}</button></p>`);
  if(d.act=='login'||d.act=='reg')$('#dc input')?.focus();
- if(d.social){$('#social-status').textContent='Вход через '+d.social+' в демо недоступен';return}
- if(d.act=='auth'){$('#dlg').close();toast('В демо вход не выполняется')}
+ if(d.social){$('#social-status').textContent='Вход через '+d.social+' пока недоступен';return}
+ if(d.act=='auth'){$('#dlg').close();toast('Вход пока недоступен')}
  if(d.act=='sell')show(`<h2>Новое предложение</h2><input id="sn" aria-label="Название" placeholder="Что продаёшь и для какой игры"><select id="sc" aria-label="Категория">${C.map(c=>`<option>${c}</option>`).join('')}</select> <input id="sp" type="number" min="1" aria-label="Цена в рублях" oninput="this.setCustomValidity('')" placeholder="Цена, ₽"><button class="pri" data-act="pub">Разместить предложение</button>`);
  if(d.act=='pub'){const n=$('#sn').value.trim(),p=+$('#sp').value;if(!n||p<=0)return $('#sp').setCustomValidity('Укажи название и цену'),$('#sp').reportValidity();mine.push(`${esc(n)}, ${$('#sc').value}, ${money(p)}`);$('#dlg').close();toast('Предложение добавлено в кабинет')}
- if(d.info){e.preventDefault();const I={support:['Поддержка','Опиши проблему и номер заказа. Не передавай пароли в чате.'],rules:['Правила','Не переводи оплату вне сайта. Правила игры могут запрещать передачу аккаунтов и товаров: проверь их до сделки.'],news:['Новости','Открыт демо-каталог из 10 игр.'],social:['Соцсети','Здесь появятся ссылки на официальные сообщества.']}[d.info];show(`<h2>${I[0]}</h2><p>${I[1]}</p>`)}
+ if(d.info){e.preventDefault();const I={support:['Поддержка','Опиши проблему и номер заказа. Не передавай пароли в чате.'],rules:['Правила','Не переводи оплату вне сайта. Правила игры могут запрещать передачу аккаунтов и товаров: проверь их до сделки.'],news:['Новости','Каталог доступен в разделе игр.'],social:['Соцсети','Здесь появятся ссылки на официальные сообщества.']}[d.info];show(`<h2>${I[0]}</h2><p>${I[1]}</p>`)}
  if(d.go){e.preventDefault();$('#catalog').scrollIntoView()}
 });
 $('#q').oninput=e=>{const q=e.target.value.trim().toLowerCase(),s=$('#sug');s.hidden=!q;clearTimeout(s.t);if(!q)return;s.innerHTML='<p>Ищем…</p>';s.t=setTimeout(()=>{const r=[...G.map((n,i)=>[n,`data-gc="${i},-1"`,'игра']),...O.map(o=>[o.n,`data-view="${o.id}"`,C[o.c]])].filter(x=>(x[0]+x[2]).toLowerCase().includes(q)).slice(0,6);s.innerHTML=r.map(x=>`<button ${x[1]}>${esc(x[0])} <span class="mute">${x[2]}</span></button>`).join('')||'<p>Ничего не нашлось. Попробуй название игры или категорию.</p>'},250)};
@@ -359,10 +359,10 @@ az();render();
 <div class="support-tabs"><button id="support-faq-tab" aria-selected="true">Частые вопросы</button><button id="support-form-tab" aria-selected="false">Обращение</button></div>
 <div id="support-faq">
 <h3>Чем помочь?</h3>
-<details><summary>Где найти свой заказ?</summary><p>Открой «Кабинет» и посмотри историю заказов. В демо она сохраняется до перезагрузки страницы.</p></details>
+<details><summary>Где найти свой заказ?</summary><p>Открой «Кабинет» и посмотри историю заказов. История хранится в этом браузере.</p></details>
 <details><summary>Как добавить товар в избранное?</summary><p>Нажми на сердечко в карточке предложения. Список доступен через кнопку с сердечком в верхнем меню.</p></details>
-<details><summary>Как оформить заказ?</summary><p>Открой предложение, добавь его в корзину и выбери оформление демо-заказа.</p></details>
-<details><summary>Проводится ли оплата?</summary><p>Это демонстрационный сайт. Реальные платежи не проводятся.</p></details>
+<details><summary>Как оформить заказ?</summary><p>Открой предложение, добавь его в корзину и выбери оформление заказа.</p></details>
+<details><summary>Проводится ли оплата?</summary><p>Реальные платежи не проводятся.</p></details>
 <p class="support-note">Не нашли ответ?</p><button id="support-contact" class="pri">Написать в поддержку</button>
 </div>
 <form id="support-form" hidden>
@@ -370,10 +370,10 @@ az();render();
 <label for="support-topic">Тема</label><select id="support-topic" required><option>Проблема с заказом</option><option>Товар или продавец</option><option>Аккаунт</option><option>Другое</option></select>
 <label for="support-order">Номер заказа (необязательно)</label><input id="support-order" placeholder="Например, 12345">
 <label for="support-message">Сообщение</label><textarea id="support-message" required placeholder="Опиши, что произошло"></textarea>
-<p class="support-note">Не указывай пароли и платёжные данные. Форма работает в демо-режиме.</p>
-<button class="pri" type="submit">Создать демо-обращение</button>
+<p class="support-note">Не указывай пароли и платёжные данные. Обращение сохраняется локально.</p>
+<button class="pri" type="submit">Создать обращение</button>
 </form>
-<div id="support-success" role="status" hidden>Демо-обращение создано в этой сессии.</div>
+<div id="support-success" role="status" hidden>Обращение создано в этой сессии.</div>
 </div></dialog>
 <script>
 (()=>{
@@ -427,15 +427,10 @@ const demoRequests=[]; form.onsubmit=e=>{e.preventDefault();demoRequests.push({t
  <h3>Вход и регистрация</h3>
  <div class="account-auth-actions"><button type="button" class="pri" data-act="login">Вход</button><button type="button" data-act="reg">Регистрация</button></div>
  <p class="mute">Войти через</p>
- <div class="account-auth-providers">
-  <button type="button" data-account-provider="Google">Google</button>
-  <button type="button" data-account-provider="Telegram">Telegram</button>
-  <button type="button" data-account-provider="Discord">Discord</button>
- </div>
- <p id="account-auth-status" class="mute" role="status"></p>
-</div><div class="account-stats"><div class="account-stat"><strong id="account-order-count">0</strong><span>Заказов</span></div><div class="account-stat"><strong id="account-offer-count">0</strong><span>Предложений</span></div></div>
-<div class="account-tabs"><button data-account-tab="orders" aria-selected="true">Заказы</button><button data-account-tab="offers" aria-selected="false">Предложения</button></div>
-<div id="account-content"></div>
+ 
+</div><div class="account-stats" hidden><div class="account-stat"><strong id="account-order-count">0</strong><span>Заказов</span></div><div class="account-stat"><strong id="account-offer-count">0</strong><span>Предложений</span></div></div>
+<div class="account-tabs" hidden><button data-account-tab="orders" aria-selected="true">Заказы</button><button data-account-tab="offers" aria-selected="false">Предложения</button></div>
+<div id="account-content" hidden></div>
 </div></dialog>
 <script>
 (()=>{
@@ -450,7 +445,7 @@ const items=tab==='orders'?orders:mine;
 if(!items.length){
 const box=document.createElement('div');box.className='account-empty';
 const title=document.createElement('b');title.textContent=tab==='orders'?'Заказов пока нет':'Предложений пока нет';
-const p=document.createElement('p');p.textContent=tab==='orders'?'Выбери предложение в каталоге и оформи демо-заказ.':'Размести своё первое предложение на сайте.';
+const p=document.createElement('p');p.textContent=tab==='orders'?'Выбери предложение в каталоге и оформи заказ.':'Размести своё первое предложение на сайте.';
 const button=document.createElement('button');button.className='pri';button.textContent=tab==='orders'?'Перейти в каталог':'Разместить предложение';
 button.onclick=()=>{panel.close();if(tab==='orders')document.querySelector('#catalog').scrollIntoView();else document.querySelector('[data-act=sell]').click()};
 box.append(title,p,button);content.append(box);return;
@@ -465,7 +460,7 @@ box.append(title,meta);content.append(box);
 }
 document.addEventListener('click',e=>{
 if(!e.target.closest('[data-act="me"]'))return;
-e.preventDefault();e.stopImmediatePropagation();draw('orders');panel.showModal();
+e.preventDefault();e.stopImmediatePropagation();panel.showModal();
 },true);
 panel.addEventListener('click',e=>{
  const b=e.target.closest('[data-account-provider]');
@@ -506,19 +501,19 @@ const pages={
 news:{title:'Новости',icon:'✦',subtitle:'Обновления маркетплейса',html:`
 <div class="info-label">Новости проекта</div>
 <article class="info-entry"><span class="info-label">Обновление интерфейса</span><h3>Новая витрина предложений</h3><p>Карточки стали удобнее. Цена, рейтинг продавца и кнопка избранного доступны сразу.</p></article>
-<article class="info-entry"><span class="info-label">Улучшение</span><h3>Новые панели помощи</h3><p>В поддержке появились ответы на частые вопросы и форма демо-обращения.</p></article>
+<article class="info-entry"><span class="info-label">Улучшение</span><h3>Новые панели помощи</h3><p>В поддержке появились ответы на частые вопросы и форма обращения.</p></article>
 <article class="info-entry"><span class="info-label">Каталог</span><h3>Поиск по играм и товарам</h3><p>Используй поиск и фильтры, чтобы подобрать подходящее предложение.</p></article>`},
 rules:{title:'Правила',icon:'§',subtitle:'Правила использования площадки',html:`
-<div class="info-label">Основные правила демо</div>
+<div class="info-label">Основные правила</div>
 <details open><summary>Безопасность сделок</summary><p>Проверяй описание товара и рейтинг продавца. Не передавай пароли и платёжные данные в переписке.</p></details>
 <details><summary>Оплата</summary><p>В этом прототипе реальные платежи не проводятся. На действующей площадке используй только предусмотренный ею способ оплаты.</p></details>
 <details><summary>Размещение предложений</summary><p>Указывай понятное название, категорию и цену. Учитывай правила игры и права на передаваемые товары.</p></details>
 <details><summary>Общение</summary><p>Общайся уважительно. При возникновении спора обратись в поддержку.</p></details>
-<p class="info-note">Это демонстрационные правила интерфейса.</p>
+<p class="info-note">Правила использования интерфейса.</p>
 <button class="pri" data-open-support>Открыть поддержку</button>`},
 social:{title:'Соцсети',icon:'◎',subtitle:'Сообщество Лотбокса',html:`
 <div class="info-label">Сообщество</div>
-<div class="info-entry"><h3>Каналы сообщества</h3><p>Официальные ссылки пока не добавлены в демо. Здесь можно разместить ссылки на Telegram, VK и другие сообщества.</p></div>
+<div class="info-entry"><h3>Каналы сообщества</h3><p>Официальные ссылки пока не добавлены. Здесь можно разместить ссылки на Telegram, VK и другие сообщества.</p></div>
 <div class="info-entry"><h3>Поделиться сайтом</h3><p>Скопируй адрес страницы, чтобы отправить его знакомым. Локальный файл доступен только на этом устройстве.</p><button class="pri" id="copy-site">Копировать адрес</button><p id="copy-result" role="status"></p></div>`}
 };
 function open(key){
@@ -569,7 +564,7 @@ if(e.target===panel){const r=panel.getBoundingClientRect();if(e.clientX<r.left||
 <dialog id="shop-panel" aria-labelledby="shop-title">
 <div class="shop-head"><div class="shop-icon" id="shop-icon" aria-hidden="true"></div><div><small>ЛОТБОКС</small><h2 id="shop-title"></h2><p id="shop-subtitle"></p></div><button id="shop-close" aria-label="Закрыть">×</button></div>
 <div class="shop-body" id="shop-content"></div>
-<div class="shop-total" id="shop-total" hidden><p><span>Итого</span><b id="shop-sum"></b></p><button class="pri" id="shop-buy">Оформить демо-заказ</button></div>
+<div class="shop-total" id="shop-total" hidden><p><span>Итого</span><b id="shop-sum"></b></p><button class="pri" id="shop-buy">Оформить заказ</button></div>
 </dialog>
 <script>
 (()=>{
@@ -613,7 +608,7 @@ const b=e.target.closest('[data-act="cart"],[data-act="fav"]');if(!b)return;
 e.preventDefault();e.stopImmediatePropagation();mode=b.dataset.act;draw();panel.showModal();
 },true);
 document.querySelector('#shop-close').onclick=()=>panel.close();
-document.querySelector('#shop-buy').onclick=()=>{if(!cart.length)return;orders.push(...cart);cart=[];render();panel.close();toast('Демо-заказ оформлен')};
+document.querySelector('#shop-buy').onclick=()=>{if(!cart.length)return;orders.push(...cart);cart=[];render();panel.close();toast('Заказ сохранён локально')};
 panel.addEventListener('click',e=>{if(e.target===panel){const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close()}});
 })();
 </script><style>
@@ -714,7 +709,7 @@ select.addEventListener('change',draw);document.querySelector('#lang').addEventL
 @media(max-width:540px){.owner-stats{gap:6px}.owner-stat{padding:9px}.owner-stat strong{font-size:22px}.player-row{flex-wrap:wrap}.owner-role-tag{margin-left:auto}}
 </style>
 <dialog id="owner-dashboard" aria-labelledby="owner-title">
- <div class="owner-head"><div><small>ЛОТБОКС · ДЕМО</small><h2 id="owner-title">Панель владельца</h2><p>Игроки и роли каталога</p></div><button id="owner-close" aria-label="Закрыть">×</button></div>
+ <div class="owner-head"><div><small>ЛОТБОКС</small><h2 id="owner-title">Панель владельца</h2><p>Игроки и роли каталога</p></div><button id="owner-close" aria-label="Закрыть">×</button></div>
  <div class="owner-body">
   <div class="owner-stats"><div class="owner-stat"><strong id="owner-total">0</strong><small>Игроков</small></div><div class="owner-stat"><strong id="owner-sellers">0</strong><small>Продавцов</small></div><div class="owner-stat"><strong>4</strong><small>Роли</small></div></div>
   <div class="owner-tabs" role="group" aria-label="Раздел панели"><button data-owner-tab="players" aria-selected="true">Игроки</button><button data-owner-tab="roles" aria-selected="false">Роли</button><button data-owner-tab="deals" aria-selected="false">Все сделки</button><button data-owner-tab="tickets" aria-selected="false">Обращения</button></div>
@@ -730,7 +725,7 @@ select.addEventListener('change',draw);document.querySelector('#lang').addEventL
  </div>
 </dialog>
 <dialog id="choose-role" aria-labelledby="choose-title">
- <span class="catalog-kicker">ПРОФИЛЬ</span><h2 id="choose-title">Кем ты будешь?</h2><p class="mute">Выбери роль для демо-профиля.</p>
+ <span class="catalog-kicker">ПРОФИЛЬ</span><h2 id="choose-title">Кем ты будешь?</h2><p class="mute">Выбери роль профиля.</p>
  <div class="choose-options">
   <button data-choose-role="Покупатель"><span class="choose-icon">●</span><span><b>Покупатель</b><small>Искать товары и сохранять предложения</small></span></button>
   <button data-choose-role="Продавец"><span class="choose-icon">▣</span><span><b>Продавец</b><small>Размещать игровые предложения</small></span></button>
@@ -764,7 +759,7 @@ function draw(){
  players.forEach((p,i)=>{
   if(!p.name.toLowerCase().includes(term)||(filter.value&&p.role!==filter.value))return;
   const row=node('article','player-row'),avatar=node('span','player-avatar',p.name[0].toUpperCase());
-  const info=node('span','player-info');info.append(node('b','',p.name),node('small','','Игрок · демо'));
+  const info=node('span','player-info');info.append(node('b','',p.name),node('small','','Игрок'));
   const edit=node('button','','Изменить');edit.onclick=()=>{editing=editing===i?-1:i;draw()};
   row.append(avatar,info,node('span','owner-role-tag',p.role),edit);list.append(row);
   if(editing===i){
@@ -816,7 +811,7 @@ const examples=[
 ];
 let status='open';
 function draw(){
- const data=window.localMarket?window.localMarket.dealsForOwner():[...orders.map((o,i)=>({id:'S-'+(i+1),item:o.n,buyer:'Демо-покупатель',seller:o.s[0],price:o.p,status:'open'})),...examples];
+ const data=window.localMarket?window.localMarket.dealsForOwner():[...orders.map((o,i)=>({id:'S-'+(i+1),item:o.n,buyer:'Покупатель',seller:o.s[0],price:o.p,status:'open'})),...examples];
  const term=q('#deal-search').value.trim().toLowerCase(),list=q('#deal-list');
  const matches=data.filter(d=>d.status===status&&[d.id,d.item,d.buyer,d.seller].join(' ').toLowerCase().includes(term));
  q('#deal-count').textContent=matches.length+' сделок';list.replaceChildren();
