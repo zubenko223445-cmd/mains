@@ -326,3 +326,20 @@ main.shell { padding-top: clamp(18px, 3vw, 36px); padding-bottom: 54px; }
 .account-provider svg { width: 25px; height: 25px; flex: 0 0 25px; }
 .provider-arrow { margin-left: auto; color: #9591b2; }
 .account-availability { margin: 18px 0 0; color: #a9a8c2; font-size: 12px; }
+
+.seller-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0; }
+.seller-tabs button[aria-pressed="true"] { background: #49347c; color: #fff; border-color: #a68bff; }
+.seller-content { display: grid; gap: 12px; max-width: 850px; }
+.seller-record {
+  display: flow-root;
+  padding: 20px;
+  border: 1px solid #3b3e56;
+  border-radius: 18px;
+  background: #1c1f31;
+}
+.seller-record h3 { margin: 0 0 5px; }
+.seller-record .actions { margin-top: 12px; }
+.seller-thumb { float: left; width: 90px; height: 65px; object-fit: cover; border-radius: 10px; margin: 0 15px 8px 0; }
+.seller-dialog { width: min(560px, calc(100% - 24px)); max-height: 90vh; overflow: auto; }
+.seller-image-preview { width: 100%; max-height: 190px; object-fit: contain; border-radius: 12px; background: #141625; }
+.seller-image-preview[hidden], #seller-image-remove[hidden] { display: none; }

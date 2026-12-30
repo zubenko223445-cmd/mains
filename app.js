@@ -1,5 +1,6 @@
 import { exportCampaignVideo } from './brand/export-video.js';
 import { preview } from './deployment.js';
+import { initSellerWorkspace } from './seller-workspace.js';
 
 const $ = s => document.querySelector(s);
 const node = (tag, cls, text) => {
@@ -17,6 +18,7 @@ const date = value => new Date(value).toLocaleString('ru-RU', { dateStyle: 'shor
 const statusNames = { published: 'Опубликовано', pending: 'На проверке', rejected: 'Отклонено', hidden: 'Скрыто',
   new: 'Новый', processing: 'В работе', completed: 'Завершён', cancelled: 'Отменён', open: 'Открыто', closed: 'Закрыто' };
 let state = { games: [], categories: [], listings: [], orders: [], tickets: [] };
+const sellerWorkspace = initSellerWorkspace({ getState: () => state, toast, money });
 let cart = [], orderIds = [], ticketIds = [], page = 0, gamePage = 0, ownerTab = 'listings', modTab = 'pending', editing = '';
 let receipts = [];
 let ticketReceipts = [];
@@ -368,7 +370,7 @@ function settingsForm() {
 }
 function route() {
   const key = location.hash.slice(1) || 'shop';
-  const routes = preview ? ['shop', 'games', 'cart', 'account', 'orders', 'support', 'rules', 'advertising', 'privacy', 'cookies'] : ['shop', 'games', 'cart', 'account', 'orders', 'owner', 'moderation', 'support', 'rules', 'advertising', 'privacy', 'cookies'];
+  const routes = preview ? ['shop', 'games', 'cart', 'account', 'seller', 'orders', 'support', 'rules', 'advertising', 'privacy', 'cookies'] : ['shop', 'games', 'cart', 'account', 'seller', 'orders', 'owner', 'moderation', 'support', 'rules', 'advertising', 'privacy', 'cookies'];
   const name = routes.includes(key) ? key : 'shop';
   document.querySelectorAll('.view').forEach(el => el.hidden = el.id !== name + '-view');
   document.querySelectorAll('.topbar a[href^="#"], .footer-links a').forEach(link => {
@@ -379,6 +381,7 @@ function route() {
   if (name === 'shop') renderShop();
   if (name === 'games') renderGames();
   if (name === 'cart') renderCart();
+  if (name === 'seller') sellerWorkspace.render();
   if (name === 'orders') renderOrders();
   if (name === 'support') renderSupport();
   if (name === 'owner' || name === 'moderation') renderAdmin();
@@ -391,9 +394,9 @@ $('#next').onclick = () => { page++; renderShop(); };
 $('#game-search').oninput = () => { gamePage = 0; renderGames(); };
 $('#games-prev').onclick = () => { gamePage--; renderGames(); };
 $('#games-next').onclick = () => { gamePage++; renderGames(); };
-$('#new-listing').onclick = $('#owner-new').onclick = () => openListing();
+$('#new-listing').onclick = () => { location.hash = 'seller'; sellerWorkspace.open(); };
+$('#owner-new').onclick = () => openListing();
 $('#advert-contact').onclick = () => { $('#ticket-form').elements.subject.value = 'Рекламное размещение'; };
-$('#seller-contact').onclick = () => { $('#ticket-form').elements.subject.value = 'Размещение товара'; };
 $('#footer-year').textContent = new Date().getFullYear();
 const siteUrl = location.origin + location.pathname;
 $('#share-telegram').href = 'https://t.me/share/url?url=' + encodeURIComponent(siteUrl);
