@@ -38,9 +38,13 @@ function remember() {
   } catch { /* Browser storage may be unavailable. */ }
 }
 async function refresh() {
-  const response = await fetch(preview ? '/catalog-preview.json' : '/api/state');
+  let response = await fetch(preview ? '/api/catalog' : '/api/state');
+  if (preview && !response.ok) response = await fetch('/catalog-preview.json');
   if (!response.ok) throw new Error('Сервер недоступен.');
   state = await response.json();
+  if (preview && state.database) {
+    $('#connection').textContent = 'Каталог загружен из облачной базы. Оформление заказов пока отключено.';
+  }
   if (!preview) $('#connection').hidden = true;
 }
 async function mutate(payload) {
