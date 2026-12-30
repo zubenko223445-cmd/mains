@@ -2,33 +2,14 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { categories, initial } from './market-seed.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const dataDir = path.join(root, 'data');
 const dataFile = path.join(dataDir, 'market.json');
 const games = JSON.parse(fs.readFileSync(path.join(root, 'games.json'), 'utf8'));
-const categories = ['Предметы', 'Валюта', 'Ключи', 'Подписки', 'Услуги'];
-const templates = [
-  ['Набор игровых предметов', 'Предметы', 590],
-  ['Игровая валюта', 'Валюта', 350],
-  ['Цифровой ключ', 'Ключи', 1290],
-  ['Подписка на месяц', 'Подписки', 790],
-  ['Помощь с настройкой', 'Услуги', 450]
-];
-function initial() {
-  return {
-    listings: games.slice(0, 15).map((g, i) => {
-      const [title, category, price] = templates[i % templates.length];
-      return { id: 'L' + (i + 1), game: g.id, title, category, price: price + i * 20,
-        stock: 8, seller: ['NordFox', 'Orbit', 'KeyHouse'][i % 3],
-        description: 'Пример предложения для заполнения витрины. Замените его актуальными данными.',
-        status: 'published', created: new Date().toISOString(), sample: true };
-    }),
-    orders: [], tickets: []
-  };
-}
 fs.mkdirSync(dataDir, { recursive: true });
-let state = fs.existsSync(dataFile) ? JSON.parse(fs.readFileSync(dataFile, 'utf8')) : initial();
+let state = fs.existsSync(dataFile) ? JSON.parse(fs.readFileSync(dataFile, 'utf8')) : initial(games);
 function save() {
   const temp = dataFile + '.tmp';
   fs.writeFileSync(temp, JSON.stringify(state, null, 2));
@@ -106,7 +87,7 @@ function action(b) {
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png',
   '.webp': 'image/webp', '.svg': 'image/svg+xml', '.json': 'application/json; charset=utf-8' };
-const files = new Map(['index.html', 'styles.css', 'app.js', 'covers.json', ...games.map(g => g.image).filter(Boolean)]
+const files = new Map(['index.html', 'styles.css', 'app.js', 'deployment.js', 'covers.json', ...games.map(g => g.image).filter(Boolean)]
   .map(f => ['/' + f, f]));
 function json(res, code, body) {
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' });

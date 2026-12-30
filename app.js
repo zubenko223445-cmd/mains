@@ -1,3 +1,5 @@
+import { preview } from './deployment.js';
+
 const $ = s => document.querySelector(s);
 const node = (tag, cls, text) => {
   const el = document.createElement(tag);
@@ -36,10 +38,10 @@ function remember() {
   } catch { /* Browser storage may be unavailable. */ }
 }
 async function refresh() {
-  const response = await fetch('/api/state');
+  const response = await fetch(preview ? '/catalog-preview.json' : '/api/state');
   if (!response.ok) throw new Error('Сервер недоступен.');
   state = await response.json();
-  $('#connection').hidden = true;
+  if (!preview) $('#connection').hidden = true;
 }
 async function mutate(payload) {
   const response = await fetch('/api/action', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
@@ -146,7 +148,10 @@ function renderCart() {
     const order = await mutate({ type: 'order.create', items: cart });
     orderIds.unshift(order.id); cart = []; remember(); updateCartCount(); location.hash = 'orders'; route(); toast('Заказ создан');
   }), 'primary'));
-  summary.append(actions); root.append(summary);
+  if (preview) {
+    summary.append(node('p', 'muted', 'Оформление заказов пока недоступно в опубликованной витрине.'));
+  } else summary.append(actions);
+  root.append(summary);
 }
 function orderCard(o, manage = false) {
   const card = node('article', 'record');
@@ -239,7 +244,8 @@ function renderAdmin() {
 }
 function route() {
   const key = location.hash.slice(1) || 'shop';
-  const name = ['shop', 'games', 'cart', 'account', 'orders', 'owner', 'moderation', 'support'].includes(key) ? key : 'shop';
+  const routes = preview ? ['shop', 'games', 'cart', 'account'] : ['shop', 'games', 'cart', 'account', 'orders', 'owner', 'moderation', 'support'];
+  const name = routes.includes(key) ? key : 'shop';
   document.querySelectorAll('.view').forEach(el => el.hidden = el.id !== name + '-view');
   document.querySelector('.manage-menu').open = false;
   if (name === 'shop') renderShop();
@@ -280,6 +286,13 @@ window.addEventListener('focus', guarded(async () => {
 }));
 async function start() {
   try {
+    if (preview) {
+      $('#connection').hidden = false;
+      $('#connection').textContent = 'Витрина для просмотра. Объявления и корзина доступны, оформление заказов пока отключено.';
+      $('.manage-menu').hidden = true;
+      $('#new-listing').hidden = true;
+      document.querySelectorAll('a[href="#support"]').forEach(a => a.hidden = true);
+    }
     await refresh();
     covers = await fetch('/covers.json').then(r => r.json());
     fillOptions(); updateCartCount(); route();
