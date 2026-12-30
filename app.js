@@ -367,9 +367,13 @@ function settingsForm() {
 }
 function route() {
   const key = location.hash.slice(1) || 'shop';
-  const routes = preview ? ['shop', 'games', 'cart', 'account', 'orders', 'support', 'rules', 'advertising'] : ['shop', 'games', 'cart', 'account', 'orders', 'owner', 'moderation', 'support', 'rules', 'advertising'];
+  const routes = preview ? ['shop', 'games', 'cart', 'account', 'orders', 'support', 'rules', 'advertising', 'privacy', 'cookies'] : ['shop', 'games', 'cart', 'account', 'orders', 'owner', 'moderation', 'support', 'rules', 'advertising', 'privacy', 'cookies'];
   const name = routes.includes(key) ? key : 'shop';
   document.querySelectorAll('.view').forEach(el => el.hidden = el.id !== name + '-view');
+  document.querySelectorAll('.topbar a[href^="#"], .footer-links a').forEach(link => {
+    if (link.getAttribute('href') === '#' + name) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
   document.querySelector('.manage-menu').open = false;
   if (name === 'shop') renderShop();
   if (name === 'games') renderGames();
@@ -389,6 +393,14 @@ $('#games-next').onclick = () => { gamePage++; renderGames(); };
 $('#new-listing').onclick = $('#owner-new').onclick = () => openListing();
 $('#advert-contact').onclick = () => { $('#ticket-form').elements.subject.value = 'Рекламное размещение'; };
 $('#seller-contact').onclick = () => { $('#ticket-form').elements.subject.value = 'Размещение товара'; };
+$('#footer-year').textContent = new Date().getFullYear();
+const siteUrl = location.origin + location.pathname;
+$('#share-telegram').href = 'https://t.me/share/url?url=' + encodeURIComponent(siteUrl);
+$('#share-vk').href = 'https://vk.com/share.php?url=' + encodeURIComponent(siteUrl);
+$('#copy-site').onclick = guarded(async () => {
+  await navigator.clipboard.writeText(siteUrl);
+  toast('Ссылка скопирована');
+});
 $('#listing-close').onclick = () => $('#listing-dialog').close();
 document.querySelectorAll('[data-account-action]').forEach(b => {
   b.onclick = () => {
