@@ -170,7 +170,7 @@ footer{background:var(--card)}
 </div>
 <button id="theme" aria-label="Сменить тему">◐</button>
 <button data-act="fav">♡ <span id="nf">0</span></button><button data-act="cart">🛒 <span id="nc">0</span></button>
-<button id="local-profile-open">Профиль: <span id="local-active">Гость</span></button><button id="local-deals-open">Мои сделки</button><button data-act="sell">Разместить</button><button data-act="me" data-t="me">Кабинет</button><button data-act="login" data-t="in">Войти</button><button class="pri" data-act="reg" data-t="reg">Создать аккаунт</button>
+<button id="local-deals-open">Мои сделки</button><button data-act="sell">Разместить</button><button data-act="me" data-t="me">Кабинет</button><button data-act="login" data-t="in">Войти</button><button class="pri" data-act="reg" data-t="reg">Создать аккаунт</button>
 </div></header>
 <main><p class="local-banner">Локальная версия · объявления и сделки сохраняются в этом браузере. Реальные платежи не проводятся.</p>
 <section><div class="eyebrow">Лотбокс · игровой маркетплейс</div><h1 id="title">Всё для твоей игры</h1><p class="mute" id="lead">Сравнивай предложения продавцов: цена, рейтинг, сделки и отзывы рядом.</p>
@@ -873,18 +873,6 @@ q('#deal-search').oninput=draw;
 .local-note{font-size:13px;color:var(--mute);margin:8px 0}
 @media(max-width:540px){.local-tools{flex-direction:column}.local-tools select{width:100%}.local-item{flex-wrap:wrap}}
 </style>
-<dialog id="local-profile" class="local-dialog" aria-labelledby="local-profile-title">
- <div class="local-head"><div><small>ЛОТБОКС · ЛОКАЛЬНО</small><h2 id="local-profile-title">Профили</h2><p>Переключай локальные профили в этом браузере.</p></div><button data-local-close="#local-profile" aria-label="Закрыть">×</button></div>
- <div class="local-body"><div id="local-profile-list"></div>
- <h3 class="local-subhead">Мои объявления</h3><div id="local-own-list"></div>
- <h3 class="local-subhead">Новый профиль</h3>
- <form id="local-profile-form"><label for="local-name">Имя профиля</label><input id="local-name" maxlength="40" required placeholder="Например, PlayerOne">
- <label for="local-role">Роль</label><select id="local-role"><option>Покупатель</option><option>Продавец</option></select>
- <button class="pri">Создать профиль</button><p id="local-profile-message" role="status" class="local-note"></p></form>
- <button type="button" data-act="login" id="local-social-demo">Варианты входа · демо</button>
- <p class="local-note">Профили и сделки сохраняются в этом браузере. Реальные платежи не проводятся.</p>
- </div>
-</dialog>
 <dialog id="local-listing" class="local-dialog" aria-labelledby="local-listing-title">
  <div class="local-head"><div><small>ЛОТБОКС · ПРЕДЛОЖЕНИЕ</small><h2 id="local-listing-title">Разместить товар</h2><p>Заполни карточку предложения.</p></div><button data-local-close="#local-listing" aria-label="Закрыть">×</button></div>
  <div class="local-body"><form id="local-listing-form">
@@ -973,37 +961,6 @@ function button(text,fn,cls=''){
 function open(id){const d=q(id);if(!d.open)d.showModal()}
 function close(id){q(id).close()}
 function option(select,value,label){select.append(new Option(label,String(value)))}
-function showProfile(){
- const list=q('#local-profile-list');list.replaceChildren();
- state.profiles.forEach(p=>{
-  const row=el('div','local-item');
-  row.append(el('span','local-avatar',p.name.slice(0,1).toUpperCase()),el('span','local-grow',p.name+' · '+p.role));
-  row.append(button(p.id===current().id?'Выбран':'Выбрать',()=>{
-   persist();state.active=p.id;refresh();close('#local-profile');toast('Профиль выбран');
-  },p.id===current().id?'local-selected':''));
-  list.append(row);
- });
- const own=q('#local-own-list');own.replaceChildren();
- state.listings.filter(l=>l.sellerId===current().id&&!l.archived).forEach(l=>{
-  const row=el('div','local-item');row.append(el('span','local-grow',l.title+' · '+money(l.price)));
-  row.append(button('Изменить',()=>{close('#local-profile');openListing(l.id)}));
-  const archive=button('Снять',()=>{archive.textContent='Подтвердить';archive.onclick=()=>{
-   l.archived=true;const o=O.find(x=>x.localId===l.id);if(o)o.archived=true;
-   state.profiles.forEach(p=>{p.cart=(p.cart||[]).filter(k=>k!==l.id);p.favorites=(p.favorites||[]).filter(k=>k!==l.id)});
-   if(o){fav.delete(o.id);for(let i=cart.length-1;i>=0;i--)if(cart[i]===o)cart.splice(i,1)}
-   persist();refresh();showProfile();
-  }});row.append(archive);own.append(row);
- });
- if(!own.children.length)own.append(el('p','local-note','У профиля пока нет опубликованных предложений.'));
- open('#local-profile');
-}
-q('#local-profile-form').onsubmit=e=>{
- e.preventDefault();const name=q('#local-name').value.trim(),role=q('#local-role').value;
- if(!name)return;
- if(state.profiles.some(p=>p.name.toLowerCase()===name.toLowerCase())){q('#local-profile-message').textContent='Такой профиль уже есть.';return}
- persist();const p={id:makeId(),name,role,favorites:[],cart:[]};
- state.profiles.push(p);state.active=p.id;refresh();e.target.reset();q('#local-profile-message').textContent='';close('#local-profile');toast('Локальный профиль создан');
-};
 let editingListing='';
 function openListing(id=''){
  editingListing=id;
@@ -1112,9 +1069,9 @@ function openDeals(all=false){dealFilter=all?'all':'mine';drawDeals();open('#loc
 document.addEventListener('click',e=>{
  const b=e.target.closest('button,a');if(!b)return;
  if(b.matches('[data-act="sell"]')){e.preventDefault();e.stopImmediatePropagation();openListing();return}
- if(b.id==='local-profile-open'){showProfile();return}
+
  if(b.id==='local-deals-open'){openDeals();return}
- if(b.id==='local-social-demo'){close('#local-profile');return}
+
  if(b.matches('[data-local-close]')){close(b.dataset.localClose);return}
  if(b.id==='shop-buy'||b.matches('[data-act="buy"]'))recordCheckout();
  queueMicrotask(()=>{persist();restore();render()});
