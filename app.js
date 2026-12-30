@@ -328,7 +328,7 @@ function renderShop() {
     $('#game-market-title').textContent = selectedGame.name;
     const categoryRoot = $('#game-market-categories');
     const gameListings = state.listings.filter(item => item.status === 'published' && item.game === Number(g));
-    const categories = [...new Set(gameListings.map(item => item.category))];
+    const categories = state.categories;
     categoryRoot.replaceChildren(...(categories.length ? categories.map(category => {
       const link = button(category, () => { $('#category').value = $('#category').value === category ? '' : category; page = 0; renderShop(); }, 'game-market-category');
       if ($('#category').value === category) link.setAttribute('aria-current', 'page');
@@ -415,7 +415,7 @@ function renderGames() {
       entry.append(star);
       entry.append(open);
       const types = node('div', 'game-directory-types');
-      const available = [...new Set(state.listings.filter(listing => listing.status === 'published' && listing.game === item.id).map(listing => listing.category))];
+      const available = state.categories;
       for (const category of available) {
         const categoryLink = button(category, () => {
           openGame(item.id, category);
@@ -609,7 +609,7 @@ function settingsForm() {
   return form;
 }
 function route() {
-  const key = location.hash.slice(1) || 'shop';
+  const key = location.hash.slice(1) || 'games';
   const routes = ['shop', 'games', 'cart', 'favorites', 'account', 'seller', 'seller-profile', 'orders', 'messages', 'finance', 'settings', 'profile', 'owner', 'moderation', 'support', 'rules', 'advertising', 'privacy', 'cookies'];
   const name = routes.includes(key) ? key : 'shop';
   document.querySelectorAll('.view').forEach(el => el.hidden = el.id !== name + '-view');
