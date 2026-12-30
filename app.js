@@ -31,7 +31,7 @@ let searchHistory = [];
 try { searchHistory = JSON.parse(localStorage.getItem('kvestli-search-history') || '[]'); if (!Array.isArray(searchHistory)) searchHistory = []; }
 catch { searchHistory = []; }
 const sellerWorkspace = initSellerWorkspace({ getState: () => state, toast, money });
-let cart = [], orderIds = [], ticketIds = [], favorites = [], page = 0, gamePage = 0, ownerTab = 'listings', modTab = 'pending', editing = '', offerMode = 'all', selectedSellerName = '';
+let cart = [], orderIds = [], ticketIds = [], favorites = [], favoriteGameIds = [], recentGameIds = [], page = 0, gamePage = 0, ownerTab = 'listings', modTab = 'pending', editing = '', offerMode = 'all', selectedSellerName = '';
 let receipts = [];
 let ticketReceipts = [];
 let toastTimer;
@@ -46,13 +46,17 @@ try {
   receipts = JSON.parse(localStorage.getItem('lotbox-receipts') || '[]');
   ticketReceipts = JSON.parse(localStorage.getItem('lotbox-ticket-receipts') || '[]');
   favorites = JSON.parse(localStorage.getItem('kvestli-favorites') || '[]');
+  favoriteGameIds = JSON.parse(localStorage.getItem('kvestli-favorite-games') || '[]');
+  recentGameIds = JSON.parse(localStorage.getItem('kvestli-recent-games') || '[]');
   if (!Array.isArray(cart)) cart = [];
   if (!Array.isArray(orderIds)) orderIds = [];
   if (!Array.isArray(ticketIds)) ticketIds = [];
   if (!Array.isArray(receipts)) receipts = [];
   if (!Array.isArray(ticketReceipts)) ticketReceipts = [];
   if (!Array.isArray(favorites)) favorites = [];
-} catch { cart = []; orderIds = []; ticketIds = []; receipts = []; ticketReceipts = []; favorites = []; }
+  if (!Array.isArray(favoriteGameIds)) favoriteGameIds = [];
+  if (!Array.isArray(recentGameIds)) recentGameIds = [];
+} catch { cart = []; orderIds = []; ticketIds = []; receipts = []; ticketReceipts = []; favorites = []; favoriteGameIds = []; recentGameIds = []; }
 function remember() {
   try {
     localStorage.setItem('lotbox-cart', JSON.stringify(cart));
@@ -61,6 +65,8 @@ function remember() {
     localStorage.setItem('lotbox-receipts', JSON.stringify(receipts));
     localStorage.setItem('lotbox-ticket-receipts', JSON.stringify(ticketReceipts));
     localStorage.setItem('kvestli-favorites', JSON.stringify(favorites));
+    localStorage.setItem('kvestli-favorite-games', JSON.stringify(favoriteGameIds));
+    localStorage.setItem('kvestli-recent-games', JSON.stringify(recentGameIds));
   } catch { /* Browser storage may be unavailable. */ }
 }
 async function refresh() {
@@ -355,6 +361,18 @@ function renderShop() {
   $('#page-label').textContent = (page + 1) + ' / ' + pages;
   $('#prev').disabled = page === 0; $('#next').disabled = page + 1 >= pages;
 }
+function openGame(gameId, category = '') {
+  recentGameIds = [Number(gameId), ...recentGameIds.filter(id => Number(id) !== Number(gameId))].slice(0, 8);
+  remember();
+  $('#game-filter').value = String(gameId); $('#category').value = category; $('#search').value = '';
+  page = 0;
+  if (location.hash === '#shop') renderShop(); else location.hash = 'shop';
+}
+function toggleGameFavorite(gameId) {
+  const id = Number(gameId);
+  favoriteGameIds = favoriteGameIds.includes(id) ? favoriteGameIds.filter(item => item !== id) : [id, ...favoriteGameIds];
+  remember(); renderGames();
+}
 function renderGames() {
   const q = $('#game-search').value.trim().toLocaleLowerCase();
   const games = state.games.filter(g => g.name.toLocaleLowerCase().includes(q)).sort((a,b) => a.name.localeCompare(b.name, 'ru'));
@@ -368,6 +386,16 @@ function renderGames() {
   const order = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', ...'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ', '#'];
   const active = order.filter(letter => letters.has(letter));
   $('#games-count').textContent = 'Игр · ' + games.length;
+  const yourGames = $('#your-games'), yourList = $('#your-games-list');
+  const pinnedIds = [...favoriteGameIds, ...recentGameIds].filter((id, index, all) => all.indexOf(id) === index);
+  const pinned = pinnedIds.map(id => game(id)).filter(Boolean);
+  yourGames.hidden = pinned.length === 0;
+  yourList.replaceChildren(...pinned.map(item => {
+    const card = node('div', 'your-game-card');
+    card.append(button(item.name, () => openGame(item.id), 'your-game-open'));
+    if (favoriteGameIds.includes(item.id)) card.append(button('★', () => toggleGameFavorite(item.id), 'your-game-favorite active'));
+    return card;
+  }));
   const index = $('#game-index'), directory = $('#game-directory');
   index.replaceChildren(...active.map(letter => {
     const link = document.createElement('a'); link.href = '#game-letter-' + encodeURIComponent(letter); link.textContent = letter;
@@ -380,17 +408,17 @@ function renderGames() {
     const grid = node('div', 'game-directory-grid');
     for (const item of letters.get(letter)) {
       const entry = node('article', 'game-directory-card');
-      const open = button(item.name, () => {
-        $('#game-filter').value = String(item.id); $('#category').value = ''; $('#search').value = '';
-        page = 0; location.hash = 'shop';
-      }, 'game-directory-title');
+      const open = button(item.name, () => openGame(item.id), 'game-directory-title');
+      const star = button(favoriteGameIds.includes(item.id) ? '★' : '☆', () => toggleGameFavorite(item.id), 'game-favorite-toggle');
+      star.setAttribute('aria-label', favoriteGameIds.includes(item.id) ? 'Убрать игру из избранного' : 'Добавить игру в избранное');
+      star.setAttribute('aria-pressed', String(favoriteGameIds.includes(item.id)));
+      entry.append(star);
       entry.append(open);
       const types = node('div', 'game-directory-types');
       const available = [...new Set(state.listings.filter(listing => listing.status === 'published' && listing.game === item.id).map(listing => listing.category))];
       for (const category of available) {
         const categoryLink = button(category, () => {
-          $('#game-filter').value = String(item.id); $('#category').value = category; $('#search').value = '';
-          page = 0; location.hash = 'shop';
+          openGame(item.id, category);
         });
         types.append(categoryLink, document.createTextNode(' · '));
       }
@@ -464,14 +492,16 @@ function orderCard(o, manage = false) {
   return card;
 }
 function renderOrders() {
-  const orders = orderIds.map(id => (preview ? receipts : state.orders).find(o => o.id === id)).filter(Boolean);
+  const available = [...state.orders, ...receipts];
+  const orders = orderIds.map(id => available.find(o => o.id === id)).filter(Boolean);
   $('#orders-content').replaceChildren(...(orders.length ? orders.map(o => orderCard(o)) : [empty('Заказов в этом браузере пока нет.')]));
 }
 function renderSupport() {
   const contact = $('#support-contact'), email = state.settings?.supportEmail;
   contact.hidden = !email;
   if (email) { const link = node('a', '', email); link.href = 'mailto:' + email; contact.replaceChildren('Почта поддержки · ', link); }
-  const tickets = ticketIds.map(id => (preview ? ticketReceipts : state.tickets).find(t => t.id === id)).filter(Boolean);
+  const available = [...state.tickets, ...ticketReceipts];
+  const tickets = ticketIds.map(id => available.find(t => t.id === id)).filter(Boolean);
   const cards = tickets.map(t => {
     const card = node('article', 'record');
     card.append(node('span', 'tag', statusNames[t.status]), node('h3', '', t.subject), node('p', '', t.message));
@@ -634,7 +664,7 @@ function renderSearchHistory() {
   root.append(clear);
 }
 function renderFinance() {
-  const rows = receipts.map(order => ({ date: order.createdAt || order.date, title: 'Заказ ' + (order.id || ''), status: order.status || 'Оформлен', amount: Number(order.total || 0) }))
+  const rows = receipts.map(order => ({ date: order.created || order.createdAt || order.date, title: 'Заказ ' + (order.id || ''), status: order.status || 'Оформлен', amount: Number(order.total || 0) }))
     .sort((a,b) => new Date(b.date || 0) - new Date(a.date || 0));
   $('#finance-purchases').textContent = money(rows.reduce((sum, row) => sum + row.amount, 0));
   $('#finance-count').textContent = String(rows.length);

@@ -1061,6 +1061,18 @@ input::placeholder,textarea::placeholder { color: #8588a5; }
 .seller-profile-stats span { color: #a5a8c4; font-size: 12px; }
 .seller-profile-section { margin: 24px 0; }
 .seller-profile-section h2 { margin-bottom: 12px; color: #f2efff; font-size: 21px; }
+.your-games { margin: 10px 0 24px; padding: 15px 16px; border: 1px solid #393a57; border-radius: 12px; background: linear-gradient(130deg,#211c3a,#191a2c); }
+.your-games[hidden] { display: none; }
+.your-games-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.your-games-heading .muted { margin: 0; font-size: 11px; }
+.your-games-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.your-game-card { display: flex; align-items: center; overflow: hidden; border: 1px solid #474267; border-radius: 8px; background: #24233c; }
+.your-game-open { min-height: 34px; padding: 6px 11px; border: 0; border-radius: 0; background: transparent; color: #e8e3ff; font-size: 12px; }
+.your-game-favorite { min-height: 34px; padding: 5px 9px; border: 0; border-left: 1px solid #474267; border-radius: 0; background: #2b2946; color: #c3b5ff; }
+.your-game-favorite.active,.game-favorite-toggle[aria-pressed="true"] { color: #ffd36b; }
+.game-directory-card { position: relative; padding: 7px 24px 7px 8px; }
+.game-favorite-toggle { position: absolute; top: 5px; right: 5px; z-index: 1; min-width: 24px; min-height: 24px; padding: 1px 4px; border: 0; border-radius: 5px; background: transparent; color: #9892b8; font-size: 14px; line-height: 1; }
+.game-favorite-toggle:hover { background: #302b4d; color: #ffd36b; }
 @media (max-width: 560px) {
   .seller-profile-cover { height: 130px; }
   .seller-profile-identity { flex-wrap: wrap; margin-inline: 8px; gap: 10px; }
