@@ -94,8 +94,8 @@ async function refresh() {
 async function mutate(payload) {
   const panelAction = payload.type === 'settings.update' || payload.type === 'order.status' ||
     payload.type === 'ticket.reply' || payload.type === 'listing.create' ||
-    payload.type === 'listing.update' || payload.type === 'listing.status';
-  if (panelAction && panelKey && panelRole && !preview) {
+    payload.type === 'listing.update' || payload.type === 'listing.status' || payload.type === 'listing.aiReview';
+  if (panelAction && panelKey && panelRole) {
     const response = await fetch('/api/panel', { method: 'POST', headers: {
       'Content-Type': 'application/json', Authorization: 'Bearer ' + panelKey
     }, body: JSON.stringify(payload) });
@@ -467,22 +467,10 @@ function renderCart() {
   }
   if (!root.children.length) { root.append(empty('Корзина пуста. Добавьте товар из витрины.')); return; }
   const summary = node('div', 'record'); summary.append(node('strong', 'price', 'Итого · ' + money(total)));
-  const actions = node('div', 'actions');
-  const email = node('input'); email.type = 'email'; email.placeholder = 'Почта для выдачи заказа'; email.required = true;
-  if (preview) { const label = node('label', '', 'Контактная почта'); label.append(email); summary.append(label); }
-  actions.append(button('Оформить заказ', guarded(async e => {
-    if (preview && !email.reportValidity()) return;
-    const submit = e.currentTarget; submit.disabled = true;
-    let order;
-    try { order = await mutate({ type: 'order.create', items: cart, email: email.value }); }
-    finally { submit.disabled = false; }
-    orderIds.unshift(order.id); receipts.unshift(order); cart = []; remember(); updateCartCount(); location.hash = 'orders'; route(); toast('Заказ создан');
-  }), 'primary'));
-  if (preview) {
-    const samples = cart.some(x => listing(x.id)?.sample);
-    summary.append(node('p', 'muted', samples ? 'Примеры объявлений нельзя заказать.' : 'Заказ будет создан без оплаты.'));
-    if (state.database && !samples) summary.append(actions);
-  } else summary.append(actions);
+  const samples = cart.some(x => listing(x.id)?.sample);
+  summary.append(node('p', 'notice', samples
+    ? 'Примеры объявлений нельзя заказать.'
+    : 'Оформление временно недоступно: платёжный сервис ещё не подключён. Остаток не будет списан и заказ не создастся.'));
   root.append(summary);
 }
 function orderCard(o, manage = false) {
@@ -560,11 +548,23 @@ function listingAdmin(l, moderate = false) {
   card.append(node('span', 'tag', statusNames[l.status]), node('h3', '', l.title),
     node('p', 'muted', game(l.game)?.name + ' · ' + l.seller + ' · Остаток ' + l.stock),
     node('p', '', l.description), node('strong', 'price', money(l.price)));
+  if (moderate) {
+    const report = l.aiReview;
+    const summary = node('div', report ? `ai-review ${report.decision}` : 'ai-review pending');
+    summary.append(node('strong', '', report ? (report.decision === 'clear' ? 'AI: явных флагов нет' : 'AI: нужна ручная проверка') : 'AI-проверка не запускалась'));
+    if (report?.categories?.length) summary.append(node('p', '', 'Категории: ' + report.categories.join(', ')));
+    if (report?.policySignals?.length) summary.append(node('p', '', 'Сигналы правил: ' + report.policySignals.join(', ')));
+    if (report?.reviewedAt) summary.append(node('small', 'muted', 'Проверено ' + date(report.reviewedAt) + ' · решение остаётся за модератором'));
+    card.append(summary);
+  }
   const actions = node('div', 'actions');
   const change = status => guarded(async () => {
     await mutate({ type: 'listing.status', id: l.id, status }); renderAdmin(); toast('Статус обновлён');
   });
   if (moderate) {
+    actions.append(button('Проверить нейросетью', guarded(async () => {
+      await mutate({ type: 'listing.aiReview', id: l.id }); renderAdmin(); toast('AI-проверка завершена; проверьте результат вручную');
+    })));
     actions.append(button('Одобрить', change('published'), 'primary'), button('Отклонить', change('rejected')));
   } else {
     actions.append(button('Редактировать', () => openListing(l)));

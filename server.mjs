@@ -64,6 +64,7 @@ function action(b) {
     item.status = b.status; return item;
   }
   if (b.type === 'order.create') {
+    requireValue(false, 'Оформление заказа станет доступно после подключения платёжного сервиса.');
     requireValue(Array.isArray(b.items) && b.items.length > 0 && b.items.length <= 100, 'Корзина пуста.');
     const quantities = new Map();
     for (const x of b.items) {

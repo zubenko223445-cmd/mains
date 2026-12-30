@@ -3,6 +3,7 @@ import { managementState, manage } from '../lib/cloud-market.js';
 import games from '../games.json' with { type: 'json' };
 import { categories } from '../market-seed.mjs';
 import { validateGameListingFields } from '../game-listing-fields.js';
+import { reviewListingWithAI } from '../lib/ai-moderation.js';
 
 function sameSecret(actual, expected) {
   if (!actual || !expected) return false;
@@ -50,12 +51,23 @@ export default async function panel(req, res) {
   }
   if (req.method !== 'POST') return res.status(405).json({ error: 'Метод не поддерживается.' });
   const action = req.body || {};
-  if (role === 'moderator' && !['listing.status','ticket.reply'].includes(action.type)) {
+  if (role === 'moderator' && !['listing.status','listing.aiReview','ticket.reply'].includes(action.type)) {
     return res.status(403).json({ error: 'У модератора нет доступа к этому действию.' });
   }
   try {
+    if (action.type === 'listing.aiReview') {
+      const state = await managementState();
+      const listing = state.listings.find(item => item.id === action.id);
+      if (!listing) return res.status(404).json({ error: 'Объявление не найдено.' });
+      const selectedGame = games.find(item => item.id === listing.game);
+      const review = await reviewListingWithAI(listing, selectedGame?.name || '');
+      const result = await manage({ type: 'listing.aiReview.save', id: listing.id, review }, validateListing);
+      return res.status(200).json({ result });
+    }
     return res.status(200).json({ result: await manage(action, validateListing) });
   } catch (error) {
+    if (error.message === 'AI_MODERATION_NOT_CONFIGURED') return res.status(503).json({ error: 'Для AI-проверки добавьте OPENAI_API_KEY в переменные Vercel.' });
+    if (error.message === 'AI_MODERATION_FAILED') return res.status(502).json({ error: 'AI-проверка не ответила. Попробуйте позже или проверьте объявление вручную.' });
     return res.status(400).json({ error: error.message || 'Не удалось сохранить изменения.' });
   }
 }
