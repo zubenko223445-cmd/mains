@@ -1,6 +1,7 @@
 import { exportCampaignVideo } from './brand/export-video.js';
 import { preview } from './deployment.js';
 import { initSellerWorkspace } from './seller-workspace.js';
+import { renderGameListingFields, collectGameListingFields, gameListingFieldSchema } from './game-listing-fields.js';
 
 const $ = s => document.querySelector(s);
 const node = (tag, cls, text) => {
@@ -187,6 +188,14 @@ function fillOptions() {
     option($('#game-filter'), g.id, g.name); option($('#listing-form').elements.game, g.id, g.name);
   }
   $('#header-game-search').placeholder = 'Поиск по ' + state.games.length + ' играм';
+  refreshOwnerGameFields();
+}
+function refreshOwnerGameFields(values = null) {
+  const form = $('#listing-form');
+  if (!form || !$('#owner-game-fields')) return;
+  const game = state.games.find(g => g.id === Number(form.elements.game.value));
+  renderGameListingFields($('#owner-game-fields'), game?.name || '', form.elements.category.value,
+    values || collectGameListingFields($('#owner-game-fields')));
 }
 function updateCartCount() { const count = $('#cart-count'); if (count) count.textContent = cart.reduce((n, x) => n + x.quantity, 0); }
 function addToCart(id) {
@@ -242,6 +251,18 @@ function detail(l) {
     const item = node('div', 'checkout-fact'); item.append(node('span', '', label), node('strong', '', value)); facts.append(item);
   }
   info.append(facts, node('h3', 'checkout-subheading', 'Описание'), node('p', 'checkout-description', l.description));
+  const gameFields = Object.entries(l.gameFields || {});
+  if (gameFields.length) {
+    const attributes = node('dl', 'checkout-game-attributes');
+    const selectedGame = game(l.game)?.name || '';
+    const labels = new Map(gameListingFieldSchema(selectedGame, l.category).map(field => [field.key, field.label]));
+    for (const [key, value] of gameFields) {
+      const row = node('div', 'checkout-game-attribute');
+      row.append(node('dt', '', labels.get(key) || key), node('dd', '', String(value)));
+      attributes.append(row);
+    }
+    info.append(node('h3', 'checkout-subheading', 'Характеристики предложения'), attributes);
+  }
   if (l.autoDelivery) info.append(node('span', 'checkout-fast-tag', '⚡ Автоматическая доставка'));
   const payment = node('section', 'payment-section');
   payment.append(node('h3', 'checkout-subheading', 'Способ оплаты'), node('p', 'muted payment-note', 'Оплата пока не подключена. Способы станут доступны после настройки платёжного сервиса.'));
@@ -529,6 +550,7 @@ function openListing(l = null) {
   $('#listing-title').textContent = l ? 'Редактировать объявление' : 'Новое объявление';
   if (l) for (const key of ['title', 'game', 'category', 'price', 'stock', 'server', 'dealType', 'seller', 'description', 'image']) form.elements[key].value = l[key] ?? '';
   form.elements.autoDelivery.checked = Boolean(l?.autoDelivery);
+  refreshOwnerGameFields(l?.gameFields || {});
   $('#listing-dialog').showModal();
 }
 function listingAdmin(l, moderate = false) {
@@ -952,10 +974,13 @@ $('#moderation-access-form').onsubmit = event => unlockPanel(event, 'moderator')
 $('#listing-form').onsubmit = guarded(async e => {
   e.preventDefault(); const fields = Object.fromEntries(new FormData(e.currentTarget));
   fields.autoDelivery = e.currentTarget.elements.autoDelivery.checked;
+  fields.gameFields = collectGameListingFields($('#owner-game-fields'));
   fields.game = Number(fields.game); fields.price = Number(fields.price); fields.stock = Number(fields.stock);
   await mutate({ ...fields, type: editing ? 'listing.update' : 'listing.create', id: editing });
   $('#listing-dialog').close(); renderAdmin(); renderShop(); toast(editing ? 'Изменения сохранены' : 'Объявление отправлено на проверку');
 });
+$('#listing-form').elements.game.onchange = () => refreshOwnerGameFields();
+$('#listing-form').elements.category.onchange = () => refreshOwnerGameFields();
 $('#ticket-form').onsubmit = guarded(async e => {
   e.preventDefault(); const form = e.currentTarget, fields = Object.fromEntries(new FormData(form));
   const ticket = await mutate({ ...fields, type: 'ticket.create' });

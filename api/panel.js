@@ -2,6 +2,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { managementState, manage } from '../lib/cloud-market.js';
 import games from '../games.json' with { type: 'json' };
 import { categories } from '../market-seed.mjs';
+import { validateGameListingFields } from '../game-listing-fields.js';
 
 function sameSecret(actual, expected) {
   if (!actual || !expected) return false;
@@ -31,7 +32,9 @@ function validateListing(body) {
   const server = typeof body.server === 'string' ? body.server.trim() : '';
   const dealType = body.dealType === 'rent' ? 'rent' : 'sale';
   if (server.length > 80) throw new Error('Название сервера слишком длинное.');
-  return { game, price: Math.round(price * 100) / 100, stock, category: body.category, server, dealType,
+  const selectedGame = games.find(item => item.id === game);
+  return { game, price: Math.round(price * 100) / 100, stock, category: body.category,
+    gameFields: validateGameListingFields(body.gameFields, selectedGame?.name, body.category), server, dealType,
     autoDelivery: body.autoDelivery === true || body.autoDelivery === 'true' || body.autoDelivery === 'on',
     title: text(body.title,120), seller: text(body.seller,60), description: text(body.description,2000), image };
 }

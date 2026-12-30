@@ -1,6 +1,7 @@
 import { manage } from '../lib/cloud-market.js';
 import games from '../games.json' with { type: 'json' };
 import { categories } from '../market-seed.mjs';
+import { validateGameListingFields } from '../game-listing-fields.js';
 
 function listingFields(body) {
   const game = Number(body.game), price = Number(body.price), stock = Number(body.stock);
@@ -18,7 +19,8 @@ function listingFields(body) {
   }
   const server = typeof body.server === 'string' ? body.server.trim() : '';
   if (server.length > 80) throw new Error('Название сервера слишком длинное.');
-  return { game, category: body.category, price: Math.round(price * 100) / 100, stock, server,
+  const selectedGame = games.find(item => item.id === game);
+  return { game, category: body.category, gameFields: validateGameListingFields(body.gameFields, selectedGame?.name, body.category), price: Math.round(price * 100) / 100, stock, server,
     dealType: body.dealType === 'rent' ? 'rent' : 'sale',
     autoDelivery: body.autoDelivery === true || body.autoDelivery === 'true' || body.autoDelivery === 'on',
     title: text(body.title, 120), seller: text(body.seller, 60), description: text(body.description, 2000), image };

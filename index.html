@@ -311,6 +311,7 @@
     <label>Название<input name="title" required maxlength="120"></label>
     <label>Игра<select name="game" required></select></label>
     <label>Категория<select name="category" required></select></label>
+    <div id="owner-game-fields" class="dynamic-game-fields"></div>
     <div class="form-row"><label>Цена, ₽<input name="price" type="number" min="0.01" step="0.01" required></label><label>Количество<input name="stock" type="number" min="0" max="100000" required></label></div>
     <label>Продавец<input name="seller" required maxlength="60"></label>
     <label>Адрес фотографии<input name="image" type="url" placeholder="https://…"></label>
@@ -322,6 +323,7 @@
       <div class="section-head"><h2 id="seller-form-title">Новое объявление</h2><button type="button" id="seller-close" aria-label="Закрыть">×</button></div>
       <label>Название<input name="title" required maxlength="120"></label>
       <div class="form-row"><label>Игра<select name="game" required></select></label><label>Категория<select name="category" required></select></label></div>
+      <div id="seller-game-fields" class="dynamic-game-fields"></div>
       <div class="form-row"><label>Цена, ₽<input name="price" type="number" min="0.01" max="10000000" step="0.01" required></label><label>Остаток<input name="stock" type="number" min="0" max="100000" step="1" required></label></div>
       <div class="form-row"><label>Сервер или регион<input name="server" maxlength="80" placeholder="Например, EU / Сервер 1"></label><label>Формат предложения<select name="dealType"><option value="sale">Продажа</option><option value="rent">Аренда</option></select></label></div>
       <label class="setting-toggle"><input name="autoDelivery" type="checkbox"> Автоматическая доставка</label>

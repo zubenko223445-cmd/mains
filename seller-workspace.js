@@ -1,3 +1,5 @@
+import { renderGameListingFields, collectGameListingFields } from './game-listing-fields.js';
+
 export function initSellerWorkspace({ getState, toast, money }) {
   const $ = s => document.querySelector(s);
   const el = (tag, cls = '', text = '') => {
@@ -63,6 +65,8 @@ export function initSellerWorkspace({ getState, toast, money }) {
     }
     if (item) for (const key of ['title','game','category','price','stock','server','dealType','seller','description']) form.elements[key].value = item[key] ?? '';
     form.elements.autoDelivery.checked = Boolean(item?.autoDelivery);
+    const selectedGame = state.games.find(g => g.id === Number(form.elements.game.value));
+    renderGameListingFields($('#seller-game-fields'), selectedGame?.name || '', form.elements.category.value, item?.gameFields || {});
     $('#seller-form-title').textContent = item ? 'Редактировать черновик' : 'Новое объявление';
     photoPreview();
     $('#seller-dialog').showModal();
@@ -91,8 +95,17 @@ export function initSellerWorkspace({ getState, toast, money }) {
     const f = $('#seller-form');
     return { ...Object.fromEntries(new FormData(f)), game: Number(f.elements.game.value),
       price: Number(f.elements.price.value), stock: Number(f.elements.stock.value),
-      autoDelivery: f.elements.autoDelivery.checked, image };
+      autoDelivery: f.elements.autoDelivery.checked, image,
+      gameFields: collectGameListingFields($('#seller-game-fields')) };
   }
+  function refreshGameFields() {
+    const form = $('#seller-form'), state = getState();
+    const values = collectGameListingFields($('#seller-game-fields'));
+    const selectedGame = state.games.find(g => g.id === Number(form.elements.game.value));
+    renderGameListingFields($('#seller-game-fields'), selectedGame?.name || '', form.elements.category.value, values);
+  }
+  $('#seller-form').elements.game.onchange = refreshGameFields;
+  $('#seller-form').elements.category.onchange = refreshGameFields;
   async function saveDraft(submit) {
     if (busy) return;
     if (submit && !$('#seller-form').reportValidity()) return;

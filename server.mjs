@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { categories, initial } from './market-seed.mjs';
+import { validateGameListingFields } from './game-listing-fields.js';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const dataDir = path.join(root, 'data');
@@ -34,7 +35,9 @@ function listingFields(b) {
     requireValue(['https:', 'http:'].includes(url.protocol), 'Укажите адрес изображения.');
     image = url.href;
   }
+  const selectedGame = games.find(item => item.id === game);
   return { game, price: Math.round(price * 100) / 100, stock, category: b.category,
+    gameFields: validateGameListingFields(b.gameFields, selectedGame?.name, b.category),
     title: text(b.title), seller: text(b.seller, 60), description: text(b.description, 2000), image };
 }
 function action(b) {
