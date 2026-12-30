@@ -158,6 +158,13 @@ footer{background:var(--card)}
 #offers .acts button[data-fav]{flex:0 0 44px;padding:6px;font-size:20px}
 #offers .offer-type{display:inline-block;border-radius:20px;background:color-mix(in srgb,var(--acc) 12%,var(--card));color:var(--acc);padding:3px 9px;margin-bottom:7px;font-size:12px;font-weight:700}
 @media(max-width:640px){#offers .product-cover{height:140px}}
+</style><style>
+.account-auth{border:1px solid var(--line);background:var(--bg);border-radius:18px;padding:16px;margin-bottom:18px}
+.account-auth h3{margin:0 0 12px}
+.account-auth-actions,.account-auth-providers{display:flex;gap:8px;flex-wrap:wrap}
+.account-auth-actions button,.account-auth-providers button{flex:1;min-width:85px}
+.account-auth .mute{font-size:13px;margin:12px 0 6px}
+#account-auth-status:empty{display:none}
 </style></head><body>
 <header><div class="wrap">
 <a class="logo" href="#home">▣ Лотбокс</a>
@@ -416,12 +423,17 @@ const demoRequests=[]; form.onsubmit=e=>{e.preventDefault();demoRequests.push({t
 <dialog id="account-panel" aria-labelledby="account-title">
 <div class="account-head"><div class="account-avatar" aria-hidden="true">Л</div><div><small>ЛОТБОКС · ПРОФИЛЬ</small><h2 id="account-title">Кабинет</h2><p>Личное пространство</p></div><button id="account-close" aria-label="Закрыть">×</button></div>
 <div class="account-body">
-<div class="role-preview" id="role-preview">
- <div class="role-caption"><div><small>ПРОФИЛЬ</small><h3>Роль аккаунта</h3></div><span id="current-role" class="role-current">Покупатель</span></div>
- <div id="role-options" class="role-options" role="group" aria-label="Демонстрационная роль"></div>
- <p class="role-note">Предпросмотр роли в демо. Выбор меняет оформление профиля.</p>
-</div>
-<button type="button" class="owner-entry" id="owner-open"><span>▦</span><span><b>Панель владельца</b><small>Управление демо-игроками и ролями</small></span><span>›</span></button><div class="account-stats"><div class="account-stat"><strong id="account-order-count">0</strong><span>Заказов</span></div><div class="account-stat"><strong id="account-offer-count">0</strong><span>Предложений</span></div></div>
+<div class="account-auth">
+ <h3>Вход и регистрация</h3>
+ <div class="account-auth-actions"><button type="button" class="pri" data-act="login">Вход</button><button type="button" data-act="reg">Регистрация</button></div>
+ <p class="mute">Войти через</p>
+ <div class="account-auth-providers">
+  <button type="button" data-account-provider="Google">Google</button>
+  <button type="button" data-account-provider="Telegram">Telegram</button>
+  <button type="button" data-account-provider="Discord">Discord</button>
+ </div>
+ <p id="account-auth-status" class="mute" role="status"></p>
+</div><div class="account-stats"><div class="account-stat"><strong id="account-order-count">0</strong><span>Заказов</span></div><div class="account-stat"><strong id="account-offer-count">0</strong><span>Предложений</span></div></div>
 <div class="account-tabs"><button data-account-tab="orders" aria-selected="true">Заказы</button><button data-account-tab="offers" aria-selected="false">Предложения</button></div>
 <div id="account-content"></div>
 </div></dialog>
@@ -455,7 +467,11 @@ document.addEventListener('click',e=>{
 if(!e.target.closest('[data-act="me"]'))return;
 e.preventDefault();e.stopImmediatePropagation();draw('orders');panel.showModal();
 },true);
-document.querySelector('#account-close').onclick=()=>panel.close();
+panel.addEventListener('click',e=>{
+ const b=e.target.closest('[data-account-provider]');
+ if(b){document.querySelector('#account-auth-status').textContent='Вход через '+b.dataset.accountProvider+' пока недоступен.';return}
+ if(e.target.closest('[data-act="login"],[data-act="reg"]'))panel.close();
+});document.querySelector('#account-close').onclick=()=>panel.close();
 document.querySelectorAll('[data-account-tab]').forEach(b=>b.onclick=()=>draw(b.dataset.accountTab));
 panel.addEventListener('click',e=>{if(e.target===panel){const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close()}});
 })();
@@ -668,30 +684,7 @@ select.addEventListener('change',draw);document.querySelector('#lang').addEventL
 .role-note{margin:10px 0 0}
 @media(max-width:360px){.role-options{grid-template-columns:1fr}}
 </style>
-<script>
-(()=>{
-const roles=[
- {name:'Владелец',icon:'♛',color:'linear-gradient(135deg,#a26b16,#d69222)',desc:'Профиль владельца'},
- {name:'Модератор',icon:'◆',color:'linear-gradient(135deg,#4b40ba,#795bf1)',desc:'Профиль модератора'},
- {name:'Продавец',icon:'▣',color:'linear-gradient(135deg,#087a68,#18a489)',desc:'Профиль продавца'},
- {name:'Покупатель',icon:'●',color:'linear-gradient(135deg,#2465ba,#4894e4)',desc:'Профиль покупателя'}
-];
-let selected='Покупатель'; document.addEventListener('demo-role-change',e=>{selected=e.detail;draw()});
-const options=document.querySelector('#role-options');
-function draw(){
- document.querySelector('#current-role').textContent=selected;
- options.replaceChildren();
- roles.forEach(r=>{
-  const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',String(r.name===selected));
-  const icon=document.createElement('span');icon.className='role-icon';icon.style.setProperty('--role-bg',r.color);icon.textContent=r.icon;icon.setAttribute('aria-hidden','true');
-  const text=document.createElement('span'),name=document.createElement('b'),desc=document.createElement('small');
-  name.textContent=r.name;desc.textContent=r.desc;text.append(name,desc);b.append(icon,text);
-  b.onclick=()=>{selected=r.name;draw();options.querySelector('[aria-pressed=true]').focus()};options.append(b);
- });
-}
-draw();
-})();
-</script><style>
+<style>
 .owner-entry{display:flex;align-items:center;gap:12px;width:100%;padding:13px;margin-bottom:16px;text-align:left;background:linear-gradient(120deg,#6545e819,var(--card));border:1px solid var(--line);border-radius:15px}
 .owner-entry>span:first-child{font-size:23px;color:var(--acc)}.owner-entry>span:nth-child(2){flex:1}.owner-entry small{display:block;color:var(--mute);font-size:12px}
 #owner-dashboard{width:min(900px,96vw);max-width:96vw;max-height:90dvh;padding:0;overflow:auto;border-radius:24px}
@@ -789,17 +782,10 @@ function draw(){
   row.append(node('span','player-avatar',['♛','◆','▣','●'][i]),info,node('span','owner-role-tag',String(players.filter(p=>p.role===r).length)));rl.append(row);
  });
 }
-q('#owner-open').onclick=()=>{q('#account-panel').close();tab='players';editing=-1;draw();dashboard.showModal()};
+
 q('#owner-close').onclick=()=>dashboard.close();
 document.querySelectorAll('[data-owner-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.ownerTab;editing=-1;draw()});
 q('#owner-search').oninput=draw;filter.onchange=draw;
-document.addEventListener('click',e=>{
- const b=e.target.closest('[data-act="auth"][data-flow="reg"]');if(!b)return;
- e.preventDefault();e.stopImmediatePropagation();q('#dlg').close();choose.showModal();
-},true);
-document.querySelectorAll('[data-choose-role]').forEach(b=>b.onclick=()=>{
- document.dispatchEvent(new CustomEvent('demo-role-change',{detail:b.dataset.chooseRole}));choose.close();toast('Роль демо-профиля выбрана');
-});
 q('#choose-close').onclick=()=>choose.close();
 })();
 </script><style>
