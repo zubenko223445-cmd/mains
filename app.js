@@ -31,7 +31,7 @@ let searchHistory = [];
 try { searchHistory = JSON.parse(localStorage.getItem('kvestli-search-history') || '[]'); if (!Array.isArray(searchHistory)) searchHistory = []; }
 catch { searchHistory = []; }
 const sellerWorkspace = initSellerWorkspace({ getState: () => state, toast, money });
-let cart = [], orderIds = [], ticketIds = [], favorites = [], page = 0, gamePage = 0, ownerTab = 'listings', modTab = 'pending', editing = '', offerMode = 'all';
+let cart = [], orderIds = [], ticketIds = [], favorites = [], page = 0, gamePage = 0, ownerTab = 'listings', modTab = 'pending', editing = '', offerMode = 'all', selectedSellerName = '';
 let receipts = [];
 let ticketReceipts = [];
 let toastTimer;
@@ -277,8 +277,10 @@ function detail(l) {
   main.append(cover, info, payment, quantitySection, buy, confirmationActions, summary);
   const avatar = node('div', 'checkout-seller-avatar', l.seller.slice(0,1).toUpperCase());
   const online = l.sellerOnline === true;
-  sellerPanel.append(node('div','checkout-seller-head', ''), node('h3','checkout-seller-name',l.seller), node('span',online?'seller-online':'seller-offline',online?'Онлайн':'Продавец'));
-  sellerPanel.firstChild.append(avatar, node('span','','Профиль продавца'));
+  const sellerHead = node('div','checkout-seller-head','');
+  const sellerLink = button(l.seller, () => { selectedSellerName = l.seller; $('#product-dialog').close(); location.hash = 'seller-profile'; }, 'checkout-seller-link');
+  sellerHead.append(avatar, sellerLink);
+  sellerPanel.append(sellerHead, node('span',online?'seller-online':'seller-offline',online?'Онлайн':'Продавец'));
   sellerPanel.append(node('div','checkout-seller-rating','Рейтинг продавца появится после подключения отзывов.'), node('div','checkout-chat-placeholder','Переписка с продавцом станет доступна после подключения аккаунтов.'));
   layout.append(main,sellerPanel); box.append(layout);
   const source = game(l.game)?.storeUrl;
@@ -578,7 +580,7 @@ function settingsForm() {
 }
 function route() {
   const key = location.hash.slice(1) || 'shop';
-  const routes = ['shop', 'games', 'cart', 'favorites', 'account', 'seller', 'orders', 'messages', 'finance', 'settings', 'profile', 'owner', 'moderation', 'support', 'rules', 'advertising', 'privacy', 'cookies'];
+  const routes = ['shop', 'games', 'cart', 'favorites', 'account', 'seller', 'seller-profile', 'orders', 'messages', 'finance', 'settings', 'profile', 'owner', 'moderation', 'support', 'rules', 'advertising', 'privacy', 'cookies'];
   const name = routes.includes(key) ? key : 'shop';
   document.querySelectorAll('.view').forEach(el => el.hidden = el.id !== name + '-view');
   document.querySelectorAll('.topbar a[href^="#"], .footer-links a').forEach(link => {
@@ -596,6 +598,7 @@ function route() {
   if (name === 'finance') renderFinance();
   if (name === 'settings') renderProfileSettings();
   if (name === 'profile') renderProfilePage();
+  if (name === 'seller-profile') renderSellerProfile();
   if (name === 'support') renderSupport();
   if (name === 'owner' || name === 'moderation') renderAdmin();
   if (name === 'advertising') renderAdvertiserRequests();
@@ -658,6 +661,16 @@ function renderProfilePage() {
   $('#profile-page-avatar').src = saved.avatar || '/brand/mark.svg';
   const menuName = $('#profile-menu-name'); if (menuName) menuName.textContent = saved.name || 'Профиль';
   $('#profile-order-count').textContent = String(receipts.length);
+}
+function renderSellerProfile() {
+  const name = selectedSellerName;
+  if (!name) { $('#seller-profile-listings').replaceChildren(empty('Выберите продавца в карточке предложения.')); return; }
+  const offers = state.listings.filter(item => item.status === 'published' && item.seller === name);
+  $('#seller-profile-name').textContent = name;
+  $('#seller-profile-avatar').textContent = name.slice(0,1).toLocaleUpperCase();
+  $('#seller-profile-status').textContent = offers.some(item => item.sellerOnline === true) ? 'Онлайн' : 'Профиль продавца Квестли';
+  $('#seller-profile-offer-count').textContent = String(offers.length);
+  $('#seller-profile-listings').replaceChildren(...(offers.length ? offers.map(product) : [empty('У продавца пока нет активных предложений.') ]));
 }
 $('#search').oninput = $('#category').onchange = $('#game-filter').onchange = $('#sort').onchange = $('#price-min').oninput = $('#price-max').oninput = () => { page = 0; renderShop(); };
 $('#game-server-filter').onchange = $('#game-online-filter').onchange = $('#game-auto-filter').onchange = $('#game-description-search').oninput = () => { page = 0; renderShop(); };

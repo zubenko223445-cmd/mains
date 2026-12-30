@@ -224,6 +224,14 @@
     <section id="profile-view" class="view" hidden>
       <div class="profile-cover"><img src="/brand/hero-art.svg" alt=""></div><div class="profile-identity"><div class="profile-large-avatar"><img id="profile-page-avatar" src="/brand/mark.svg" alt="Аватар профиля"></div><div><h1 id="profile-page-name">Профиль Квестли</h1><p class="muted">Участник площадки</p></div><a class="secondary" href="#settings">Настройки профиля</a></div><div class="profile-overview"><article><span>Дата регистрации</span><strong>После входа</strong></article><article><span>Покупки</span><strong id="profile-order-count">0</strong></article><article><span>Отзывы</span><strong>Пока нет</strong></article></div><p class="notice">Публичный профиль продавца и рейтинги появятся после подключения аккаунтов и отзывов.</p>
     </section>
+    <section id="seller-profile-view" class="view" hidden>
+      <a class="seller-profile-back" href="#games">← Каталог игр</a>
+      <div class="seller-profile-cover"></div>
+      <div class="seller-profile-identity"><div class="seller-profile-avatar" id="seller-profile-avatar">П</div><div><span class="kicker">ПРОФИЛЬ ПРОДАВЦА</span><h1 id="seller-profile-name">Продавец</h1><p class="muted" id="seller-profile-status">Статус не указан</p></div><button type="button" disabled title="Чат станет доступен после подключения авторизации">Написать продавцу</button></div>
+      <div class="seller-profile-stats"><article><strong id="seller-profile-offer-count">0</strong><span>Активных предложений</span></article><article><strong>—</strong><span>Рейтинг</span></article><article><strong>—</strong><span>Продажи</span></article></div>
+      <section class="seller-profile-section"><h2>Предложения продавца</h2><div id="seller-profile-listings" class="product-grid"></div></section>
+      <section class="seller-profile-section"><h2>Отзывы</h2><div class="empty">Отзывы появятся после подключения заказов и системы отзывов.</div></section>
+    </section>
     <section id="owner-view" class="view" hidden>
       <div class="section-head"><div><span class="kicker">УПРАВЛЕНИЕ</span><h1>Панель владельца</h1></div><button id="owner-new" class="primary">＋ Объявление</button></div>
       <form id="owner-access-form" class="panel-access form-card">
