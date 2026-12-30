@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="720 0 480 400">
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#19152e"/><stop offset=".6" stop-color="#392269"/><stop offset="1" stop-color="#6842d8"/></linearGradient>
+    <linearGradient id="face" x2="1" y2="1"><stop stop-color="#bfaaff"/><stop offset="1" stop-color="#7752f3"/></linearGradient>
+    <linearGradient id="side" x2="1" y2="1"><stop stop-color="#805cf3"/><stop offset="1" stop-color="#3d218d"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#c6aaff" stop-opacity=".65"/><stop offset="1" stop-color="#8965ff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1200" height="400" rx="30" fill="url(#bg)"/>
+  <ellipse cx="950" cy="190" rx="270" ry="220" fill="url(#glow)"/>
+  <g fill="none" stroke="#d3c4ff" stroke-opacity=".2" stroke-width="2">
+    <ellipse cx="963" cy="203" rx="210" ry="78" transform="rotate(-22 963 203)"/>
+    <ellipse cx="963" cy="203" rx="180" ry="62" transform="rotate(-22 963 203)"/>
+    <path d="M760 0v400M820 0v400M880 0v400M940 0v400M1000 0v400M1060 0v400M1120 0v400M1180 0v400M740 60h460M740 120h460M740 180h460M740 240h460M740 300h460M740 360h460"/>
+  </g>
+  <g transform="translate(835 70)">
+    <path d="m120 0 112 62-112 64L8 62Z" fill="url(#face)"/>
+    <path d="m8 62 112 64v125L8 187Z" fill="url(#side)"/>
+    <path d="m120 126 112-64v125l-112 64Z" fill="#4c2ba9"/>
+    <path d="m8 62 112 64 112-64M120 126v125" fill="none" stroke="#e4d9ff" stroke-opacity=".65" stroke-width="3"/>
+    <path d="m72 62 48-27 48 27-48 28Z" fill="#ede5ff"/>
+  </g>
+  <g fill="#e0d3ff"><circle cx="794" cy="91" r="4"/><circle cx="1122" cy="270" r="5"/><path d="m1100 46 3 10 10 3-10 3-3 10-3-10-10-3 10-3Z"/></g>
+  <g font-family="Segoe UI,Arial,sans-serif" fill="#fff">
+    <text x="56" y="66" font-size="26" font-weight="700">ЛутМаркет</text>
+    <text x="56" y="146" font-size="19" letter-spacing="3" fill="#c9b7ff">ДЛЯ РЕКЛАМОДАТЕЛЕЙ</text>
+    <text x="56" y="215" font-size="52" font-weight="800">Расскажите об игре</text>
+    <text x="56" y="275" font-size="52" font-weight="800">нашей аудитории</text>
+    <text x="56" y="342" font-size="22" fill="#ded4ff">Обсудить размещение в поддержке →</text>
+  </g>
+</svg>

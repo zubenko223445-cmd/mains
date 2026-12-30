@@ -73,15 +73,44 @@ function guarded(fn) {
 }
 function game(id) { return state.games.find(g => g.id === Number(id)); }
 function listing(id) { return state.listings.find(l => l.id === id); }
+let coverSerial = 0;
+function coverDecoration(id, name = '') {
+  const n = Number(id) || 0, hue = (n * 43 + 245) % 360, key = 'cover-gradient-' + (++coverSerial);
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 400 220');
+  svg.setAttribute('class', 'cover-decoration');
+  svg.setAttribute('aria-hidden', 'true');
+  const shapes = [
+    '<path d="m284 28 53 61-53 94-53-94Z"/><path d="m284 28 14 61-14 94-14-94Z" fill-opacity=".32"/>',
+    '<circle cx="281" cy="95" r="52"/><ellipse cx="281" cy="95" rx="83" ry="22" transform="rotate(-24 281 95)" fill="none" stroke="currentColor" stroke-width="3"/>',
+    '<path d="m281 34 59 33-59 34-59-34Z"/><path d="m222 67 59 34v65l-59-34Z" fill-opacity=".42"/><path d="m281 101 59-34v65l-59 34Z" fill-opacity=".72"/>',
+    '<path d="m281 32 63 63-63 63-63-63Z"/><path d="m281 54 41 41-41 41-41-41Z" fill-opacity=".35"/>'
+  ];
+  const motif = /space|star|galaxy|orbit|cosmic|honkai/i.test(name) ? 1 :
+    /craft|builder|block|city|simulator/i.test(name) ? 2 : n % shapes.length;
+  svg.innerHTML = '<defs><linearGradient id="' + key + '" x2="1" y2="1"><stop stop-color="hsl(' + hue + ' 90% 80%)"/><stop offset="1" stop-color="hsl(' + ((hue + 45) % 360) + ' 75% 52%)"/></linearGradient>' +
+    '<radialGradient id="' + key + '-glow"><stop stop-color="hsl(' + hue + ' 85% 72%)" stop-opacity=".6"/><stop offset="1" stop-color="hsl(' + hue + ' 80% 50%)" stop-opacity="0"/></radialGradient></defs>' +
+    '<ellipse cx="280" cy="94" rx="135" ry="110" fill="url(#' + key + '-glow)"/>' +
+    '<g stroke="currentColor" opacity=".15" fill="none"><path d="M0 44h400M0 88h400M0 132h400M0 176h400M48 0v220M96 0v220M144 0v220M192 0v220M240 0v220M288 0v220M336 0v220M384 0v220"/><circle cx="281" cy="95" r="88"/><circle cx="281" cy="95" r="70"/></g>' +
+    '<path d="M0 174 58 140 103 158 165 120 228 160 303 133 400 162v58H0Z" fill="hsl(' + hue + ' 45% 24%)" opacity=".6"/>' +
+    '<g fill="url(#' + key + ')" color="hsl(' + hue + ' 80% 78%)">' + shapes[motif] + '</g>' +
+    '<g fill="currentColor" opacity=".7"><circle cx="181" cy="44" r="2"/><circle cx="360" cy="43" r="2"/><path d="m209 75 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/></g>';
+  return svg;
+}
 function cover(g) {
   const box = node('div', 'cover');
+  if (g?.artStyle === 'icon') box.classList.add('icon-art');
   box.style.setProperty('--cover-hue', String(((g?.id || 0) * 43 + 245) % 360));
-  box.append(node('span', 'cover-initial', (g?.name || 'И')[0].toUpperCase()));
-  const src = g?.image ? '/' + g.image : '';
+  box.append(coverDecoration(g?.id, g?.name));
+  const src = g?.image ? (/^https:\/\//i.test(g.image) ? g.image : '/' + g.image) : '';
   if (src) {
     const image = node('img'); image.alt = ''; image.loading = 'lazy';
     image.onload = () => box.classList.add('has-art');
-    image.onerror = () => { image.remove(); box.classList.remove('has-art'); };
+    let fallback = g.imageFallback;
+    image.onerror = () => {
+      if (fallback) { const next = fallback; fallback = ''; image.src = next; return; }
+      image.remove(); box.classList.remove('has-art');
+    };
     image.src = src; box.append(image);
   }
   box.append(node('span', 'cover-name', g?.name || 'Игра')); return box;
@@ -149,6 +178,11 @@ function product(l) {
 function detail(l) {
   const box = $('#product-detail'); box.replaceChildren(listingCover(l), node('h2', '', l.title),
     node('p', 'muted', l.category + ' · ' + l.seller), node('p', '', l.description), node('p', 'price', money(l.price)));
+  const source = game(l.game)?.storeUrl;
+  if (source && /^https:\/\/apps\.apple\.com\//i.test(source)) {
+    const link = node('a', 'art-source', 'Страница игры в App Store ↗');
+    link.href = source; link.target = '_blank'; link.rel = 'noopener'; box.append(link);
+  }
   const add = button('В корзину', () => { addToCart(l.id); $('#product-dialog').close(); }, 'primary');
   add.disabled = !l.stock; box.append(add); $('#product-dialog').showModal();
 }
@@ -333,7 +367,7 @@ function settingsForm() {
 }
 function route() {
   const key = location.hash.slice(1) || 'shop';
-  const routes = preview ? ['shop', 'games', 'cart', 'account', 'orders', 'support', 'rules'] : ['shop', 'games', 'cart', 'account', 'orders', 'owner', 'moderation', 'support', 'rules'];
+  const routes = preview ? ['shop', 'games', 'cart', 'account', 'orders', 'support', 'rules', 'advertising'] : ['shop', 'games', 'cart', 'account', 'orders', 'owner', 'moderation', 'support', 'rules', 'advertising'];
   const name = routes.includes(key) ? key : 'shop';
   document.querySelectorAll('.view').forEach(el => el.hidden = el.id !== name + '-view');
   document.querySelector('.manage-menu').open = false;
@@ -353,6 +387,8 @@ $('#game-search').oninput = () => { gamePage = 0; renderGames(); };
 $('#games-prev').onclick = () => { gamePage--; renderGames(); };
 $('#games-next').onclick = () => { gamePage++; renderGames(); };
 $('#new-listing').onclick = $('#owner-new').onclick = () => openListing();
+$('#advert-contact').onclick = () => { $('#ticket-form').elements.subject.value = 'Рекламное размещение'; };
+$('#seller-contact').onclick = () => { $('#ticket-form').elements.subject.value = 'Размещение товара'; };
 $('#listing-close').onclick = () => $('#listing-dialog').close();
 document.querySelectorAll('[data-account-action]').forEach(b => {
   b.onclick = () => {

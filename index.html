@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#141526">
+  <link rel="icon" type="image/svg+xml" href="/brand/mark.svg">
   <title>ЛутМаркет — игровой маркетплейс</title>
   <link rel="stylesheet" href="/styles.css">
   <script type="module" src="/app.js"></script>
@@ -11,7 +12,7 @@
 <body>
   <header class="topbar">
     <div class="shell nav">
-      <a class="brand" href="#shop" aria-label="ЛутМаркет — на главную"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="m16 4 11 6v12l-11 6-11-6V10L16 4Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="m5 10 11 6 11-6M16 16v12" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></span> ЛутМаркет</a>
+      <a class="brand" href="#shop" aria-label="ЛутМаркет — на главную"><img class="brand-icon" src="/brand/mark.svg" alt=""> ЛутМаркет</a>
       <nav aria-label="Основное меню">
         <a href="#shop">Витрина</a><a href="#games">Игры</a><a href="#account">Кабинет</a><a href="#support">Поддержка</a>
       </nav>
@@ -32,8 +33,9 @@
           <h1>Найди своё<br><em>в игре</em></h1>
           <p>Игровые предметы, ключи и услуги в одном каталоге.</p>
           <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Поиск игры или товара" aria-label="Поиск игры или товара"></label>
+          <a class="hero-sell" id="seller-contact" href="#support">Хотите продавать? Предложить товар →</a>
         </div>
-        <div class="hero-art" aria-hidden="true"><div class="cube">▣</div></div>
+        <div class="hero-art" aria-hidden="true"><img src="/brand/hero-art.svg" alt=""></div>
       </div>
       <div class="section-head"><div><span class="kicker">КАТАЛОГ</span><h2>Предложения</h2></div><button id="new-listing" class="primary">＋ Разместить</button></div>
       <div id="category-chips" class="category-chips" role="group" aria-label="Категории предложений"></div>
@@ -46,6 +48,18 @@
       <p id="result-count" class="muted" role="status"></p>
       <div id="product-grid" class="product-grid"></div>
       <div class="pager"><button id="prev">← Назад</button><span id="page-label"></span><button id="next">Далее →</button></div>
+      <aside class="advert-banner">
+        <div><span class="eyebrow">ДЛЯ РЕКЛАМОДАТЕЛЕЙ</span><h2>Расскажите об игре нашей аудитории</h2><p>Обсудите размещение вашего бренда на ЛутМаркет.</p><a class="primary advert-action" href="#advertising">Реклама на площадке →</a></div>
+      </aside>
+    </section>
+    <section id="advertising-view" class="view" hidden>
+      <div class="section-head"><div><span class="kicker">ПАРТНЁРАМ</span><h1>Реклама на ЛутМаркет</h1></div></div>
+      <div class="form-card">
+        <p>Хотите представить игру, сервис или своё предложение посетителям площадки? Напишите нам о проекте и желаемом формате размещения.</p>
+        <a class="primary advert-action" id="advert-contact" href="#support">Обсудить размещение →</a>
+        <h2>Материалы бренда</h2>
+        <div class="actions"><a class="download-link" href="/brand/logo.svg" download>Скачать логотип SVG</a><a class="download-link" href="/brand/advertising-banner.svg" download>Скачать баннер SVG</a></div>
+      </div>
     </section>
     <section id="games-view" class="view" hidden>
       <div class="section-head"><div><span class="kicker">КАТАЛОГ</span><h1>Все игры</h1></div></div>
@@ -127,6 +141,6 @@
     <button class="primary">Сохранить</button>
   </form></dialog>
   <div id="toast" role="status" hidden></div>
-  <footer class="shell">ЛутМаркет · Игровой маркетплейс <div class="actions"><a href="#rules">Правила</a><a href="#support">Поддержка</a></div></footer>
+  <footer class="shell">ЛутМаркет · Игровой маркетплейс <div class="actions"><a href="#rules">Правила</a><a href="#support">Поддержка</a><a href="#advertising">Рекламодателям</a></div></footer>
 </body>
 </html>
