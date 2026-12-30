@@ -131,3 +131,5 @@ footer a:hover,.rules-link:hover{text-decoration:underline}
 .art-source{display:block;color:var(--accent2);margin:8px 0 14px;font-size:14px}
 @media(max-width:800px){.hero-art{opacity:.38;width:35%;right:2%}}
 .hero-sell{display:inline-block;margin-top:14px;color:#e0d5ff;font-weight:650;font-size:14px}.hero-sell:hover{text-decoration:underline;color:white}
+
+.advert-creative{display:block;width:100%;height:auto;max-width:1200px;border:1px solid #6449ab;border-radius:24px;margin:0 0 24px}
