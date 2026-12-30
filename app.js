@@ -1,0 +1,291 @@
+const $ = s => document.querySelector(s);
+const node = (tag, cls, text) => {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (text !== undefined) el.textContent = text;
+  return el;
+};
+const button = (label, fn, cls = '') => {
+  const el = node('button', cls, label);
+  el.type = 'button'; el.onclick = fn; return el;
+};
+const money = n => new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 2 }).format(n);
+const date = value => new Date(value).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' });
+const statusNames = { published: 'Опубликовано', pending: 'На проверке', rejected: 'Отклонено', hidden: 'Скрыто',
+  new: 'Новый', processing: 'В работе', completed: 'Завершён', cancelled: 'Отменён', open: 'Открыто', closed: 'Закрыто' };
+let state = { games: [], categories: [], listings: [], orders: [], tickets: [] }, covers = {};
+let cart = [], orderIds = [], ticketIds = [], page = 0, gamePage = 0, ownerTab = 'listings', modTab = 'pending', editing = '';
+let toastTimer;
+function toast(message) {
+  const el = $('#toast'); el.textContent = message; el.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.hidden = true, 3200);
+}
+try {
+  cart = JSON.parse(localStorage.getItem('lotbox-cart') || '[]');
+  orderIds = JSON.parse(localStorage.getItem('lotbox-orders') || '[]');
+  ticketIds = JSON.parse(localStorage.getItem('lotbox-tickets') || '[]');
+  if (!Array.isArray(cart)) cart = [];
+  if (!Array.isArray(orderIds)) orderIds = [];
+  if (!Array.isArray(ticketIds)) ticketIds = [];
+} catch { cart = []; orderIds = []; ticketIds = []; }
+function remember() {
+  try {
+    localStorage.setItem('lotbox-cart', JSON.stringify(cart));
+    localStorage.setItem('lotbox-orders', JSON.stringify(orderIds));
+    localStorage.setItem('lotbox-tickets', JSON.stringify(ticketIds));
+  } catch { /* Browser storage may be unavailable. */ }
+}
+async function refresh() {
+  const response = await fetch('/api/state');
+  if (!response.ok) throw new Error('Сервер недоступен.');
+  state = await response.json();
+  $('#connection').hidden = true;
+}
+async function mutate(payload) {
+  const response = await fetch('/api/action', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+  const body = await response.json();
+  if (!response.ok) throw new Error(body.error || 'Не удалось сохранить.');
+  await refresh(); return body.result;
+}
+function guarded(fn) {
+  return async (...args) => {
+    try { await fn(...args); } catch (e) { toast(e.message || 'Произошла ошибка.'); }
+  };
+}
+function game(id) { return state.games.find(g => g.id === Number(id)); }
+function listing(id) { return state.listings.find(l => l.id === id); }
+function cover(g) {
+  const box = node('div', 'cover');
+  const src = g && (g.image ? '/' + g.image : covers[g.name]);
+  if (src) {
+    const image = node('img'); image.src = src; image.alt = ''; image.loading = 'lazy'; box.append(image);
+  }
+  box.append(node('span', '', g?.name || 'Игра')); return box;
+}
+function empty(message) { return node('div', 'empty muted', message); }
+function option(select, value, label) { select.add(new Option(label, value)); }
+function fillOptions() {
+  for (const c of state.categories) {
+    option($('#category'), c, c); option($('#listing-form').elements.category, c, c);
+  }
+  for (const g of state.games) {
+    option($('#game-filter'), g.id, g.name); option($('#listing-form').elements.game, g.id, g.name);
+  }
+}
+function updateCartCount() { $('#cart-count').textContent = cart.reduce((n, x) => n + x.quantity, 0); }
+function addToCart(id) {
+  const l = listing(id); if (!l || !l.stock) return toast('Товар закончился.');
+  const entry = cart.find(x => x.id === id);
+  if ((entry?.quantity || 0) >= l.stock) return toast('Достигнут доступный остаток.');
+  if (entry) entry.quantity++; else cart.push({ id, quantity: 1 });
+  remember(); updateCartCount(); toast('Добавлено в корзину');
+}
+function product(l) {
+  const card = node('article', 'product');
+  card.append(cover(game(l.game)));
+  const body = node('div', 'product-body');
+  body.append(node('span', 'tag', l.category), node('h3', '', l.title),
+    node('div', 'product-meta', 'Продавец · ' + l.seller + ' · Остаток ' + l.stock));
+  if (l.sample) body.append(node('span', 'product-meta', 'Пример объявления'));
+  const bottom = node('div', 'product-bottom');
+  bottom.append(node('strong', 'price', money(l.price)), button('Подробнее', () => detail(l)));
+  body.append(bottom); card.append(body); return card;
+}
+function detail(l) {
+  const box = $('#product-detail'); box.replaceChildren(cover(game(l.game)), node('h2', '', l.title),
+    node('p', 'muted', l.category + ' · ' + l.seller), node('p', '', l.description), node('p', 'price', money(l.price)));
+  const add = button('В корзину', () => { addToCart(l.id); $('#product-dialog').close(); }, 'primary');
+  add.disabled = !l.stock; box.append(add); $('#product-dialog').showModal();
+}
+function renderShop() {
+  const q = $('#search').value.trim().toLocaleLowerCase(), cat = $('#category').value, g = $('#game-filter').value;
+  const items = state.listings.filter(l => l.status === 'published' && (!cat || l.category === cat)
+    && (g === '' || l.game === Number(g)) && (l.title + ' ' + game(l.game)?.name + ' ' + l.seller).toLocaleLowerCase().includes(q));
+  const sort = $('#sort').value;
+  if (sort === 'low') items.sort((a, b) => a.price - b.price);
+  if (sort === 'high') items.sort((a, b) => b.price - a.price);
+  const pages = Math.max(1, Math.ceil(items.length / 12)); page = Math.min(page, pages - 1);
+  $('#product-grid').replaceChildren(...(items.length ? items.slice(page * 12, page * 12 + 12).map(product) : [empty('Предложения не найдены.')]));
+  $('#result-count').textContent = 'Предложений · ' + items.length;
+  $('#page-label').textContent = (page + 1) + ' / ' + pages;
+  $('#prev').disabled = page === 0; $('#next').disabled = page + 1 >= pages;
+}
+function renderGames() {
+  const q = $('#game-search').value.trim().toLocaleLowerCase();
+  const games = state.games.filter(g => g.name.toLocaleLowerCase().includes(q));
+  const pages = Math.max(1, Math.ceil(games.length / 24)); gamePage = Math.min(gamePage, pages - 1);
+  const tiles = games.slice(gamePage * 24, gamePage * 24 + 24).map(g => {
+    const tile = button('', () => {
+      $('#game-filter').value = String(g.id); $('#category').value = ''; $('#search').value = ''; page = 0; location.hash = 'shop';
+    }, 'game-tile');
+    tile.append(cover(g)); return tile;
+  });
+  $('#game-grid').replaceChildren(...(tiles.length ? tiles : [empty('Игры не найдены.')]));
+  $('#games-count').textContent = 'Игр · ' + games.length;
+  $('#games-page').textContent = (gamePage + 1) + ' / ' + pages;
+  $('#games-prev').disabled = gamePage === 0; $('#games-next').disabled = gamePage + 1 >= pages;
+}
+function renderCart() {
+  const root = $('#cart-content'); root.replaceChildren();
+  let total = 0;
+  for (const entry of cart) {
+    const l = listing(entry.id); if (!l) continue;
+    const card = node('article', 'record');
+    card.append(node('h3', '', l.title), node('p', 'muted', game(l.game)?.name + ' · ' + money(l.price)));
+    const actions = node('div', 'actions');
+    actions.append(button('−', () => { entry.quantity--; if (entry.quantity <= 0) cart = cart.filter(x => x !== entry); remember(); updateCartCount(); renderCart(); }),
+      node('span', '', String(entry.quantity)),
+      button('+', () => { addToCart(l.id); renderCart(); }),
+      button('Убрать', () => { cart = cart.filter(x => x !== entry); remember(); updateCartCount(); renderCart(); }));
+    card.append(actions); root.append(card); total += l.price * entry.quantity;
+  }
+  if (!root.children.length) { root.append(empty('Корзина пуста. Добавьте товар из витрины.')); return; }
+  const summary = node('div', 'record'); summary.append(node('strong', 'price', 'Итого · ' + money(total)));
+  const actions = node('div', 'actions');
+  actions.append(button('Оформить заказ', guarded(async () => {
+    const order = await mutate({ type: 'order.create', items: cart });
+    orderIds.unshift(order.id); cart = []; remember(); updateCartCount(); location.hash = 'orders'; route(); toast('Заказ создан');
+  }), 'primary'));
+  summary.append(actions); root.append(summary);
+}
+function orderCard(o, manage = false) {
+  const card = node('article', 'record');
+  card.append(node('span', 'tag', statusNames[o.status] || o.status), node('h3', '', 'Заказ ' + o.id),
+    node('p', 'muted', date(o.created)));
+  for (const l of o.lines) card.append(node('p', '', l.title + ' × ' + l.quantity + ' · ' + money(l.price * l.quantity)));
+  card.append(node('strong', 'price', money(o.total)));
+  if (manage) {
+    const actions = node('div', 'actions');
+    const next = o.status === 'new' ? [['В работу', 'processing'], ['Отменить', 'cancelled']]
+      : o.status === 'processing' ? [['Завершить', 'completed'], ['Отменить', 'cancelled']] : [];
+    for (const [label, status] of next) actions.append(button(label, guarded(async () => {
+      await mutate({ type: 'order.status', id: o.id, status }); renderAdmin(); toast('Статус обновлён');
+    })));
+    card.append(actions);
+  }
+  return card;
+}
+function renderOrders() {
+  const orders = orderIds.map(id => state.orders.find(o => o.id === id)).filter(Boolean);
+  $('#orders-content').replaceChildren(...(orders.length ? orders.map(o => orderCard(o)) : [empty('Заказов в этом браузере пока нет.')]));
+}
+function renderSupport() {
+  const tickets = ticketIds.map(id => state.tickets.find(t => t.id === id)).filter(Boolean);
+  const cards = tickets.map(t => {
+    const card = node('article', 'record');
+    card.append(node('span', 'tag', statusNames[t.status]), node('h3', '', t.subject), node('p', '', t.message));
+    if (t.reply) card.append(node('p', 'success', 'Ответ: ' + t.reply));
+    return card;
+  });
+  $('#my-tickets').replaceChildren(...(cards.length ? cards : [empty('Обращений пока нет.')]));
+}
+function openListing(l = null) {
+  editing = l?.id || '';
+  const form = $('#listing-form'); form.reset();
+  $('#listing-title').textContent = l ? 'Редактировать объявление' : 'Новое объявление';
+  if (l) for (const key of ['title', 'game', 'category', 'price', 'stock', 'seller', 'description']) form.elements[key].value = l[key];
+  $('#listing-dialog').showModal();
+}
+function listingAdmin(l, moderate = false) {
+  const card = node('article', 'record');
+  card.append(node('span', 'tag', statusNames[l.status]), node('h3', '', l.title),
+    node('p', 'muted', game(l.game)?.name + ' · ' + l.seller + ' · Остаток ' + l.stock),
+    node('p', '', l.description), node('strong', 'price', money(l.price)));
+  const actions = node('div', 'actions');
+  const change = status => guarded(async () => {
+    await mutate({ type: 'listing.status', id: l.id, status }); renderAdmin(); toast('Статус обновлён');
+  });
+  if (moderate) {
+    actions.append(button('Одобрить', change('published'), 'primary'), button('Отклонить', change('rejected')));
+  } else {
+    actions.append(button('Редактировать', () => openListing(l)));
+    actions.append(button(l.status === 'published' ? 'Скрыть' : 'Опубликовать', change(l.status === 'published' ? 'hidden' : 'published')));
+  }
+  card.append(actions); return card;
+}
+function ticketCard(t) {
+  const card = node('article', 'record');
+  card.append(node('span', 'tag', statusNames[t.status]), node('h3', '', t.subject), node('p', '', t.message),
+    node('p', 'muted', t.id + ' · ' + date(t.created)));
+  if (t.reply) card.append(node('p', 'success', 'Ответ: ' + t.reply));
+  else {
+    const form = node('form', 'form-card'), input = node('textarea');
+    input.required = true; input.maxLength = 3000; input.placeholder = 'Ответ поддержки'; form.append(input);
+    const submit = node('button', 'primary', 'Ответить'); form.append(submit);
+    form.onsubmit = guarded(async e => {
+      e.preventDefault(); await mutate({ type: 'ticket.reply', id: t.id, reply: input.value }); renderAdmin(); toast('Ответ сохранён');
+    });
+    card.append(form);
+  }
+  return card;
+}
+function renderAdmin() {
+  $('#owner-stats').replaceChildren(...[
+    [state.listings.filter(l => l.status === 'published').length, 'Публикаций'],
+    [state.orders.filter(o => ['new', 'processing'].includes(o.status)).length, 'Активных заказов'],
+    [state.tickets.filter(t => t.status === 'open').length, 'Открытых обращений']
+  ].map(([n, label]) => {
+    const el = node('div', 'stat'); el.append(node('strong', '', String(n)), node('span', '', label)); return el;
+  }));
+  const ownerItems = ownerTab === 'listings' ? state.listings.map(l => listingAdmin(l))
+    : ownerTab === 'orders' ? state.orders.map(o => orderCard(o, true)) : state.tickets.map(ticketCard);
+  $('#owner-content').replaceChildren(...(ownerItems.length ? ownerItems : [empty('Записей пока нет.')]));
+  const modItems = modTab === 'pending' ? state.listings.filter(l => l.status === 'pending').map(l => listingAdmin(l, true))
+    : state.tickets.map(ticketCard);
+  $('#moderation-content').replaceChildren(...(modItems.length ? modItems : [empty('Записей пока нет.')]));
+  for (const [selector, tab] of [['#owner-tabs', ownerTab], ['#moderation-tabs', modTab]]) {
+    $(selector).querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  }
+}
+function route() {
+  const key = location.hash.slice(1) || 'shop';
+  const name = ['shop', 'games', 'cart', 'account', 'orders', 'owner', 'moderation', 'support'].includes(key) ? key : 'shop';
+  document.querySelectorAll('.view').forEach(el => el.hidden = el.id !== name + '-view');
+  document.querySelector('.manage-menu').open = false;
+  if (name === 'shop') renderShop();
+  if (name === 'games') renderGames();
+  if (name === 'cart') renderCart();
+  if (name === 'orders') renderOrders();
+  if (name === 'support') renderSupport();
+  if (name === 'owner' || name === 'moderation') renderAdmin();
+  window.scrollTo(0, 0);
+}
+$('#search').oninput = $('#category').onchange = $('#game-filter').onchange = $('#sort').onchange = () => { page = 0; renderShop(); };
+$('#reset').onclick = () => { for (const s of ['#search', '#category', '#game-filter']) $(s).value = ''; $('#sort').value = 'new'; page = 0; renderShop(); };
+$('#prev').onclick = () => { page--; renderShop(); };
+$('#next').onclick = () => { page++; renderShop(); };
+$('#game-search').oninput = () => { gamePage = 0; renderGames(); };
+$('#games-prev').onclick = () => { gamePage--; renderGames(); };
+$('#games-next').onclick = () => { gamePage++; renderGames(); };
+$('#new-listing').onclick = $('#owner-new').onclick = () => openListing();
+$('#listing-close').onclick = () => $('#listing-dialog').close();
+$('#listing-form').onsubmit = guarded(async e => {
+  e.preventDefault(); const fields = Object.fromEntries(new FormData(e.currentTarget));
+  await mutate({ ...fields, type: editing ? 'listing.update' : 'listing.create', id: editing });
+  $('#listing-dialog').close(); renderAdmin(); renderShop(); toast(editing ? 'Изменения сохранены' : 'Объявление отправлено на проверку');
+});
+$('#ticket-form').onsubmit = guarded(async e => {
+  e.preventDefault(); const form = e.currentTarget, fields = Object.fromEntries(new FormData(form));
+  const ticket = await mutate({ ...fields, type: 'ticket.create' });
+  ticketIds.unshift(ticket.id); remember(); form.reset(); renderSupport(); toast('Обращение отправлено');
+});
+$('#owner-tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { ownerTab = b.dataset.tab; renderAdmin(); } };
+$('#moderation-tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { modTab = b.dataset.tab; renderAdmin(); } };
+window.addEventListener('hashchange', guarded(async () => { await refresh(); route(); }));
+window.addEventListener('focus', guarded(async () => {
+  await refresh();
+  if (location.hash === '#orders') renderOrders();
+  if (location.hash === '#support') renderSupport();
+  if (location.hash === '#owner' || location.hash === '#moderation') renderAdmin();
+}));
+async function start() {
+  try {
+    await refresh();
+    covers = await fetch('/covers.json').then(r => r.json());
+    fillOptions(); updateCartCount(); route();
+  } catch {
+    $('#connection').hidden = false;
+    $('#connection').textContent = 'Сервер недоступен. Запустите приложение через server.mjs.';
+  }
+}
+start();
