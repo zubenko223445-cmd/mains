@@ -106,15 +106,26 @@
     <section id="cart-view" class="view" hidden><div class="section-head"><div><span class="kicker">ПОКУПКА</span><h1>Корзина</h1></div></div><div id="cart-content"></div></section>
     <section id="account-view" class="view" hidden>
       <div class="section-head"><div><span class="kicker">ЛИЧНОЕ ПРОСТРАНСТВО</span><h1>Кабинет</h1></div></div>
-      <div class="form-card">
-        <h2>Вход и регистрация</h2>
-        <p class="muted">Вход и регистрация пока не подключены.</p>
-        <div class="actions"><button class="primary" type="button" data-account-action="Вход">Вход</button><button type="button" data-account-action="Регистрация">Регистрация</button></div>
-        <div class="provider-buttons" aria-label="Варианты входа">
-          <button type="button" disabled>Войти через Google</button>
-          <button type="button" disabled>Войти через Telegram</button>
-          <button type="button" disabled>Войти через Discord</button>
+      <div class="account-card">
+        <div class="account-card-top">
+          <span class="account-symbol" aria-hidden="true">К</span>
+          <div><span class="kicker">КВЕСТЛИ ID</span><h2>Личный кабинет</h2></div>
         </div>
+        <div class="account-tabs" role="tablist" aria-label="Доступ к кабинету">
+          <button type="button" id="login-tab" role="tab" aria-selected="true" aria-controls="login-panel" tabindex="0">Вход</button>
+          <button type="button" id="register-tab" role="tab" aria-selected="false" aria-controls="register-panel" tabindex="-1">Регистрация</button>
+        </div>
+        <section class="account-panel" id="login-panel" role="tabpanel" aria-labelledby="login-tab">
+          <h3>С возвращением</h3>
+          <p>Выберите сервис для входа в кабинет.</p>
+          <div class="account-providers" data-providers="login"></div>
+        </section>
+        <section class="account-panel" id="register-panel" role="tabpanel" aria-labelledby="register-tab" hidden>
+          <h3>Создать аккаунт</h3>
+          <p>Выберите сервис для регистрации в Квестли.</p>
+          <div class="account-providers" data-providers="register"></div>
+        </section>
+        <p class="account-availability">Вход через внешние сервисы пока недоступен.</p>
       </div>
     </section>
     <section id="orders-view" class="view" hidden><div class="section-head"><div><span class="kicker">ПОКУПКА</span><h1>Мои заказы</h1></div></div><p class="muted">Заказы, оформленные в этом браузере.</p><div id="orders-content"></div></section>
@@ -181,11 +192,6 @@
     </section>
   </main>
   <dialog id="product-dialog"><div id="product-detail"></div><form method="dialog"><button>Закрыть</button></form></dialog>
-  <dialog id="account-notice" aria-labelledby="account-notice-title">
-    <h2 id="account-notice-title"></h2>
-    <p class="muted">Эта функция пока недоступна на сайте.</p>
-    <form method="dialog"><button class="primary">Понятно</button></form>
-  </dialog>
   <dialog id="listing-dialog"><form id="listing-form" class="form-card">
     <div class="section-head"><h2 id="listing-title">Новое объявление</h2><button type="button" id="listing-close">×</button></div>
     <label>Название<input name="title" required maxlength="120"></label>

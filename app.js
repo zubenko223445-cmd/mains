@@ -479,10 +479,36 @@ $('#copy-script').onclick = guarded(async () => {
   toast('Текст скопирован');
 });
 $('#listing-close').onclick = () => $('#listing-dialog').close();
-document.querySelectorAll('[data-account-action]').forEach(b => {
-  b.onclick = () => {
-    $('#account-notice-title').textContent = b.dataset.accountAction;
-    $('#account-notice').showModal();
+const providerIcons = {
+  Google: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2.1H12v4h5.4a4.6 4.6 0 0 1-2 3v2.6h3.3c1.9-1.8 2.9-4.3 2.9-7.5Z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.7-2.3l-3.3-2.6a6 6 0 0 1-9-3.2H3v2.7A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.4 13.9a6 6 0 0 1 0-3.8V7.4H3a10 10 0 0 0 0 9.2Z"/><path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.9 1.5l2.9-2.9A9.7 9.7 0 0 0 12 2a10 10 0 0 0-9 5.4l3.4 2.7A6 6 0 0 1 12 6Z"/></svg>',
+  Telegram: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#2CA5E0"/><path d="m5.3 11.6 12.8-5c.6-.2 1 .2.8.9l-2.2 10.4c-.2.7-.7.9-1.3.5l-3.4-2.5-1.7 1.6c-.2.2-.3.3-.6.3l.2-3.5 6.4-5.8c.3-.3-.1-.4-.5-.2l-7.9 5-3.4-1.1c-.7-.2-.7-.6.8-1.1Z" fill="white"/></svg>',
+  Discord: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#8589ff" d="M19.7 5.5a18 18 0 0 0-4.5-1.4l-.6 1.2a16.5 16.5 0 0 0-5.2 0l-.6-1.2a18 18 0 0 0-4.5 1.4C1.5 9.8.7 14 1.1 18.2a18 18 0 0 0 5.5 2.7l1.1-1.8-1.7-.8.4-.3c3.6 1.7 7.7 1.7 11.2 0l.5.3-1.7.8 1.1 1.8a18 18 0 0 0 5.5-2.7c.5-4.8-.8-9.3-3.3-12.7ZM8.7 15.5c-1 0-1.8-1-1.8-2.2s.8-2.2 1.8-2.2 1.8 1 1.8 2.2-.8 2.2-1.8 2.2Zm6.6 0c-1 0-1.8-1-1.8-2.2s.8-2.2 1.8-2.2 1.8 1 1.8 2.2-.8 2.2-1.8 2.2Z"/></svg>'
+};
+document.querySelectorAll('[data-providers]').forEach(container => {
+  const verb = container.dataset.providers === 'login' ? 'Войти' : 'Зарегистрироваться';
+  container.innerHTML = Object.entries(providerIcons).map(([name, icon]) =>
+    '<button type="button" class="account-provider" disabled>' + icon +
+    '<span>' + verb + ' через ' + name + '</span><span class="provider-arrow" aria-hidden="true">→</span></button>'
+  ).join('');
+});
+const accountTabs = [...document.querySelectorAll('.account-tabs [role="tab"]')];
+function selectAccountTab(tab) {
+  accountTabs.forEach(button => {
+    const active = button === tab;
+    button.setAttribute('aria-selected', String(active));
+    button.tabIndex = active ? 0 : -1;
+    document.getElementById(button.getAttribute('aria-controls')).hidden = !active;
+  });
+}
+accountTabs.forEach((tab, index) => {
+  tab.onclick = () => selectAccountTab(tab);
+  tab.onkeydown = event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? accountTabs.length - 1 :
+      (index + (event.key === 'ArrowRight' ? 1 : -1) + accountTabs.length) % accountTabs.length;
+    selectAccountTab(accountTabs[next]);
+    accountTabs[next].focus();
   };
 });
 $('#listing-form').onsubmit = guarded(async e => {

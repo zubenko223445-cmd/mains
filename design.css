@@ -256,3 +256,73 @@ main.shell { padding-top: clamp(18px, 3vw, 36px); padding-bottom: 54px; }
 .scene-tabs { display: flex; gap: 8px; margin: 0 0 14px; }
 .scene-tabs button { padding: 9px 16px; border-radius: 12px; }
 .scene-tabs button[aria-pressed="true"] { background: #463479; border-color: #a68bff; color: white; }
+
+/* Account access */
+.account-card {
+  max-width: 560px;
+  padding: clamp(20px, 4vw, 34px);
+  border: 1px solid #454363;
+  border-radius: 24px;
+  background: radial-gradient(ellipse at top right, #37295b 0, transparent 48%), #1c1f31;
+  box-shadow: 0 20px 60px #08091445;
+}
+.account-card-top { display: flex; align-items: center; gap: 15px; margin-bottom: 24px; }
+.account-symbol {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #bda5ff, #6744e8);
+  color: white;
+  font-size: 30px;
+  font-weight: 800;
+  box-shadow: 0 8px 24px #7754ff45;
+}
+.account-card-top h2 { margin: 2px 0 0; font-size: 25px; }
+.account-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  padding: 5px;
+  border: 1px solid #393b53;
+  border-radius: 16px;
+  background: #141625;
+}
+.account-tabs button {
+  border: 1px solid transparent;
+  border-radius: 11px;
+  padding: 12px 8px;
+  background: transparent;
+  color: #b6b6ce;
+  font-weight: 650;
+}
+.account-tabs button[aria-selected="true"] {
+  background: linear-gradient(135deg, #805bff, #6040df);
+  color: white;
+  box-shadow: 0 3px 12px #4e32bd55;
+}
+.account-panel { margin-top: 24px; }
+.account-panel[hidden] { display: none; }
+.account-panel h3 { margin: 0 0 5px; font-size: 22px; }
+.account-panel p { margin: 0 0 18px; color: #b7b7cf; font-size: 14px; }
+.account-providers { display: grid; gap: 10px; }
+.account-provider {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 54px;
+  padding: 10px 15px;
+  border: 1px solid #41445d;
+  border-radius: 14px;
+  background: #25283d;
+  color: #efedff;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+}
+.account-provider:disabled { opacity: 1; cursor: not-allowed; }
+.account-provider svg { width: 25px; height: 25px; flex: 0 0 25px; }
+.provider-arrow { margin-left: auto; color: #9591b2; }
+.account-availability { margin: 18px 0 0; color: #a9a8c2; font-size: 12px; }
