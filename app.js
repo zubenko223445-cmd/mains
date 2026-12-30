@@ -291,6 +291,12 @@ $('#games-prev').onclick = () => { gamePage--; renderGames(); };
 $('#games-next').onclick = () => { gamePage++; renderGames(); };
 $('#new-listing').onclick = $('#owner-new').onclick = () => openListing();
 $('#listing-close').onclick = () => $('#listing-dialog').close();
+document.querySelectorAll('[data-account-action]').forEach(b => {
+  b.onclick = () => {
+    $('#account-notice-title').textContent = b.dataset.accountAction;
+    $('#account-notice').showModal();
+  };
+});
 $('#listing-form').onsubmit = guarded(async e => {
   e.preventDefault(); const fields = Object.fromEntries(new FormData(e.currentTarget));
   await mutate({ ...fields, type: editing ? 'listing.update' : 'listing.create', id: editing });

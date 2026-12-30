@@ -59,7 +59,7 @@
       <div class="form-card">
         <h2>Вход и регистрация</h2>
         <p class="muted">Вход и регистрация пока не подключены.</p>
-        <div class="actions"><button class="primary" type="button" disabled>Вход</button><button type="button" disabled>Регистрация</button></div>
+        <div class="actions"><button class="primary" type="button" data-account-action="Вход">Вход</button><button type="button" data-account-action="Регистрация">Регистрация</button></div>
         <div class="provider-buttons" aria-label="Варианты входа">
           <button type="button" disabled>Войти через Google</button>
           <button type="button" disabled>Войти через Telegram</button>
@@ -87,6 +87,11 @@
     </section>
   </main>
   <dialog id="product-dialog"><div id="product-detail"></div><form method="dialog"><button>Закрыть</button></form></dialog>
+  <dialog id="account-notice" aria-labelledby="account-notice-title">
+    <h2 id="account-notice-title"></h2>
+    <p class="muted">Эта функция пока недоступна на сайте.</p>
+    <form method="dialog"><button class="primary">Понятно</button></form>
+  </dialog>
   <dialog id="listing-dialog"><form id="listing-form" class="form-card">
     <div class="section-head"><h2 id="listing-title">Новое объявление</h2><button type="button" id="listing-close">×</button></div>
     <label>Название<input name="title" required maxlength="120"></label>
