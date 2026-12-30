@@ -56,3 +56,36 @@ dialog::backdrop{background:#090a15b8;backdrop-filter:blur(4px)}dialog .form-car
 @media(min-width:1100px){.product-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.game-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:800px){.product-grid,.game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-art{opacity:.35}.nav{gap:8px;padding-block:10px}.brand{margin-right:0}.nav nav{order:3;width:100%}}
 @media(max-width:480px){.product-grid,.game-grid{gap:9px}.product-body{padding:10px;gap:6px}.product-body h3{font-size:16px}.product-bottom{align-items:start;flex-direction:column}.product-bottom button{width:100%;padding:8px}.price{font-size:20px}.cover{aspect-ratio:1.65;padding:8px;font-size:12px}.hero{min-height:260px}.hero-art{right:3%}.nav-actions{gap:5px}.cart-link,summary{font-size:13px;padding:7px}.stats{grid-template-columns:1fr 1fr}.filters select{min-width:110px}}
+
+/* Catalog */
+.hero{margin-bottom:44px;box-shadow:0 16px 48px #06061245}
+.category-chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.category-chip{border-radius:999px;padding:8px 15px;font-size:14px;font-weight:650;background:var(--panel);transition:background .15s,border-color .15s}
+.category-chip[aria-pressed=true]{color:#fff;background:#6748e8;border-color:#927cff;box-shadow:0 4px 14px #6241e83b}
+.filters{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:10px;gap:8px}
+.filters select,.filters button{background:var(--bg);padding:9px 12px}
+#result-count{margin:16px 0 12px;font-size:13px;letter-spacing:.015em}
+#product-grid{gap:18px}
+.product{background:linear-gradient(160deg,#24243a,var(--panel) 55%);border-color:#38364e;box-shadow:0 5px 18px #07071233}
+.product:hover{box-shadow:0 12px 30px #06061266}
+.product-cover{aspect-ratio:1.8;min-height:122px;padding:14px;background:linear-gradient(135deg,hsl(var(--cover-hue) 48% 26%),hsl(calc(var(--cover-hue) + 35) 52% 17%))}
+.product-cover img{object-fit:cover;object-position:center 38%}
+.product-cover:after{background:linear-gradient(0deg,#10101feb 0%,#12122560 38%,transparent 75%)}
+.product-cover>span:first-of-type{font-size:17px;line-height:1.2;letter-spacing:-.025em;max-width:95%}
+.product-cover .availability{position:absolute;z-index:1;top:10px;right:10px;border:1px solid #ffffff36;background:#14221edb;color:#a2f0ce;border-radius:20px;padding:4px 8px;font-size:10px;font-weight:700;line-height:1.4}
+.availability:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#64d9ae;margin-right:5px}
+.availability.sold-out{color:#ffc0ca;background:#351c26dc}.availability.sold-out:before{background:#ff879b}
+.product-body{padding:17px;gap:12px}
+.product-labels{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.product-labels .tag{background:#7859f535;color:#c4b6ff;padding:4px 10px}
+.sample-label{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:3px 8px}
+.product-body h3{font-size:19px;line-height:1.25;letter-spacing:-.035em}
+.seller-info{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+.seller-avatar{width:26px;height:26px;display:grid;place-items:center;border-radius:9px;background:linear-gradient(145deg,#5645a0,#38305d);color:#e5ddff;font-weight:750}
+.product-bottom{border-top:1px solid var(--line);padding-top:13px;gap:8px}
+.price-block{display:grid;gap:0;line-height:1.25}.price-caption{font-size:11px;color:var(--muted)}
+.detail-button{background:#7859f526;border-color:#7859f566;color:#ddd4ff;font-size:13px;font-weight:700;padding:9px 11px;white-space:nowrap}
+.detail-button:hover{background:#7859f54a;color:white}
+@media(min-width:1100px){.product-body{padding:18px}}
+@media(max-width:800px){#product-grid{gap:12px}.product-body{padding:14px}}
+@media(max-width:480px){#product-grid{gap:10px}.product-body{padding:11px;gap:8px}.product-body h3{font-size:16px}.product-cover{min-height:94px;padding:9px;aspect-ratio:1.55}.product-cover>span:first-of-type{font-size:14px}.availability{top:6px;right:6px;font-size:9px;padding:3px 6px}.product-bottom{gap:8px}.category-chip{font-size:12px;padding:7px 10px}.seller-info{font-size:12px}}

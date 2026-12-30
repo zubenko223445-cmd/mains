@@ -74,6 +74,13 @@ function fillOptions() {
   for (const c of state.categories) {
     option($('#category'), c, c); option($('#listing-form').elements.category, c, c);
   }
+  const chips = $('#category-chips');
+  for (const c of ['', ...state.categories]) {
+    const chip = button(c || 'Все предложения', () => {
+      $('#category').value = c; page = 0; renderShop();
+    }, 'category-chip');
+    chip.dataset.category = c; chips.append(chip);
+  }
   for (const g of state.games) {
     option($('#game-filter'), g.id, g.name); option($('#listing-form').elements.game, g.id, g.name);
   }
@@ -88,13 +95,25 @@ function addToCart(id) {
 }
 function product(l) {
   const card = node('article', 'product');
-  card.append(cover(game(l.game)));
+  const g = game(l.game);
+  const artwork = cover(g); artwork.classList.add('product-cover');
+  artwork.style.setProperty('--cover-hue', String((l.game * 43 + 245) % 360));
+  const availability = node('span', 'availability', l.stock ? 'В наличии' : 'Нет в наличии');
+  if (!l.stock) availability.classList.add('sold-out');
+  artwork.append(availability); card.append(artwork);
   const body = node('div', 'product-body');
-  body.append(node('span', 'tag', l.category), node('h3', '', l.title),
-    node('div', 'product-meta', 'Продавец · ' + l.seller + ' · Остаток ' + l.stock));
-  if (l.sample) body.append(node('span', 'product-meta', 'Пример объявления'));
+  const labels = node('div', 'product-labels');
+  labels.append(node('span', 'tag', l.category));
+  if (l.sample) labels.append(node('span', 'sample-label', 'Пример'));
+  const seller = node('div', 'seller-info');
+  seller.append(node('span', 'seller-avatar', l.seller.slice(0, 1).toUpperCase()),
+    node('span', '', l.seller));
+  body.append(labels, node('h3', '', l.title), seller);
   const bottom = node('div', 'product-bottom');
-  bottom.append(node('strong', 'price', money(l.price)), button('Подробнее', () => detail(l)));
+  const price = node('div', 'price-block');
+  price.append(node('span', 'price-caption', 'Цена'), node('strong', 'price', money(l.price)));
+  const open = button('Подробнее →', () => detail(l), 'detail-button');
+  bottom.append(price, open);
   body.append(bottom); card.append(body); return card;
 }
 function detail(l) {
@@ -105,6 +124,9 @@ function detail(l) {
 }
 function renderShop() {
   const q = $('#search').value.trim().toLocaleLowerCase(), cat = $('#category').value, g = $('#game-filter').value;
+  $('#category-chips').querySelectorAll('button').forEach(b => {
+    b.setAttribute('aria-pressed', String(b.dataset.category === cat));
+  });
   const items = state.listings.filter(l => l.status === 'published' && (!cat || l.category === cat)
     && (g === '' || l.game === Number(g)) && (l.title + ' ' + game(l.game)?.name + ' ' + l.seller).toLocaleLowerCase().includes(q));
   const sort = $('#sort').value;
