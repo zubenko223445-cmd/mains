@@ -13,13 +13,25 @@ const button = (label, fn, cls = '') => {
   const el = node('button', cls, label);
   el.type = 'button'; el.onclick = fn; return el;
 };
-const money = n => new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 2 }).format(n);
+let displayCurrency = localStorage.getItem('kvestli-currency') || 'RUB';
+let usdRate = null, usdRateDate = '';
+const money = n => {
+  const amount = displayCurrency === 'USD' && usdRate ? Number(n) * usdRate : Number(n);
+  return new Intl.NumberFormat(displayCurrency === 'USD' ? 'en-US' : 'ru-RU', {
+    style: 'currency', currency: displayCurrency, maximumFractionDigits: displayCurrency === 'USD' ? 2 : 2
+  }).format(amount);
+};
 const date = value => new Date(value).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' });
 const statusNames = { published: 'Опубликовано', pending: 'На проверке', rejected: 'Отклонено', hidden: 'Скрыто',
   new: 'Новый', processing: 'В работе', completed: 'Завершён', cancelled: 'Отменён', open: 'Открыто', closed: 'Закрыто' };
 let state = { games: [], categories: [], listings: [], orders: [], tickets: [] };
+let panelRole = sessionStorage.getItem('kvestli-panel-role') || '';
+let panelKey = sessionStorage.getItem('kvestli-panel-key') || '';
+let searchHistory = [];
+try { searchHistory = JSON.parse(localStorage.getItem('kvestli-search-history') || '[]'); if (!Array.isArray(searchHistory)) searchHistory = []; }
+catch { searchHistory = []; }
 const sellerWorkspace = initSellerWorkspace({ getState: () => state, toast, money });
-let cart = [], orderIds = [], ticketIds = [], page = 0, gamePage = 0, ownerTab = 'listings', modTab = 'pending', editing = '';
+let cart = [], orderIds = [], ticketIds = [], favorites = [], page = 0, gamePage = 0, ownerTab = 'listings', modTab = 'pending', editing = '';
 let receipts = [];
 let ticketReceipts = [];
 let toastTimer;
@@ -33,12 +45,14 @@ try {
   ticketIds = JSON.parse(localStorage.getItem('lotbox-tickets') || '[]');
   receipts = JSON.parse(localStorage.getItem('lotbox-receipts') || '[]');
   ticketReceipts = JSON.parse(localStorage.getItem('lotbox-ticket-receipts') || '[]');
+  favorites = JSON.parse(localStorage.getItem('kvestli-favorites') || '[]');
   if (!Array.isArray(cart)) cart = [];
   if (!Array.isArray(orderIds)) orderIds = [];
   if (!Array.isArray(ticketIds)) ticketIds = [];
   if (!Array.isArray(receipts)) receipts = [];
   if (!Array.isArray(ticketReceipts)) ticketReceipts = [];
-} catch { cart = []; orderIds = []; ticketIds = []; receipts = []; ticketReceipts = []; }
+  if (!Array.isArray(favorites)) favorites = [];
+} catch { cart = []; orderIds = []; ticketIds = []; receipts = []; ticketReceipts = []; favorites = []; }
 function remember() {
   try {
     localStorage.setItem('lotbox-cart', JSON.stringify(cart));
@@ -46,9 +60,18 @@ function remember() {
     localStorage.setItem('lotbox-tickets', JSON.stringify(ticketIds));
     localStorage.setItem('lotbox-receipts', JSON.stringify(receipts));
     localStorage.setItem('lotbox-ticket-receipts', JSON.stringify(ticketReceipts));
+    localStorage.setItem('kvestli-favorites', JSON.stringify(favorites));
   } catch { /* Browser storage may be unavailable. */ }
 }
 async function refresh() {
+  if (panelRole && panelKey && ['owner','moderator'].includes(panelRole)) {
+    try {
+      const panel = await fetch('/api/panel', { headers: { Authorization: 'Bearer ' + panelKey } });
+      if (panel.ok) { state = await panel.json(); $('#connection').hidden = true; return; }
+      sessionStorage.removeItem('kvestli-panel-role'); sessionStorage.removeItem('kvestli-panel-key');
+      panelRole = ''; panelKey = '';
+    } catch { /* Continue with the public catalog if the panel is offline. */ }
+  }
   let response = await fetch(preview ? '/api/catalog' : '/api/state');
   if (preview && !response.ok) response = await fetch('/catalog-preview.json');
   if (!response.ok) throw new Error('Сервер недоступен.');
@@ -62,6 +85,17 @@ async function refresh() {
   if (!preview) $('#connection').hidden = true;
 }
 async function mutate(payload) {
+  const panelAction = payload.type === 'settings.update' || payload.type === 'order.status' ||
+    payload.type === 'ticket.reply' || payload.type === 'listing.create' ||
+    payload.type === 'listing.update' || payload.type === 'listing.status';
+  if (panelAction && panelKey && panelRole && !preview) {
+    const response = await fetch('/api/panel', { method: 'POST', headers: {
+      'Content-Type': 'application/json', Authorization: 'Bearer ' + panelKey
+    }, body: JSON.stringify(payload) });
+    const body = await response.json();
+    if (!response.ok) throw new Error(body.error || 'Не удалось сохранить.');
+    await refresh(); return body.result;
+  }
   const endpoint = preview ? (payload.type === 'order.create' ? '/api/orders' : payload.type === 'ticket.create' ? '/api/tickets' : '') : '/api/action';
   if (!endpoint || (preview && !state.database)) throw new Error('Облачная база недоступна.');
   const response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
@@ -167,6 +201,14 @@ function product(l) {
   const labels = node('div', 'product-labels');
   labels.append(node('span', 'tag', l.category));
   if (l.sample) labels.append(node('span', 'sample-label', 'Пример'));
+  const favorite = button(favorites.includes(l.id) ? '♥' : '♡', () => {
+    favorites = favorites.includes(l.id) ? favorites.filter(id => id !== l.id) : [...favorites, l.id];
+    remember(); renderShop(); if (!$('#favorites-view').hidden) renderFavorites();
+    toast(favorites.includes(l.id) ? 'Добавлено в избранное' : 'Удалено из избранного');
+  }, 'favorite-button');
+  favorite.setAttribute('aria-label', favorites.includes(l.id) ? 'Убрать из избранного' : 'Добавить в избранное');
+  favorite.setAttribute('aria-pressed', String(favorites.includes(l.id)));
+  artwork.append(favorite);
   const seller = node('div', 'seller-info');
   seller.append(node('span', 'seller-avatar', l.seller.slice(0, 1).toUpperCase()),
     node('span', '', l.seller));
@@ -187,15 +229,38 @@ function detail(l) {
     link.href = source; link.target = '_blank'; link.rel = 'noopener'; box.append(link);
   }
   const add = button('В корзину', () => { addToCart(l.id); $('#product-dialog').close(); }, 'primary');
-  add.disabled = !l.stock; box.append(add); $('#product-dialog').showModal();
+  add.disabled = !l.stock; box.append(add);
+  const report = button('Пожаловаться на объявление', guarded(async () => {
+    const email = prompt('Почта для ответа поддержки');
+    if (!email) return;
+    const ticket = await mutate({ type: 'ticket.create', email, subject: 'Жалоба на объявление ' + l.id,
+      message: 'Объявление «' + l.title + '» продавца «' + l.seller + '». Опишите причину жалобы.' });
+    ticketIds.unshift(ticket.id); ticketReceipts.unshift(ticket); remember(); $('#product-dialog').close(); toast('Жалоба отправлена модератору');
+  }));
+  box.append(report);
+  const similar = state.listings.filter(item => item.status === 'published' && item.id !== l.id && (item.category === l.category || item.game === l.game)).slice(0, 3);
+  if (similar.length) {
+    box.append(node('h3', 'similar-heading', 'Похожие предложения'));
+    const related = node('div', 'similar-products');
+    for (const item of similar) related.append(button(item.title + ' · ' + money(item.price), () => detail(item), 'similar-product'));
+    box.append(related);
+  }
+  $('#product-dialog').showModal();
+}
+function renderFavorites() {
+  const items = favorites.map(id => listing(id)).filter(item => item?.status === 'published');
+  $('#favorites-grid').replaceChildren(...(items.length ? items.map(product) : [empty('Пока ничего нет. Нажми ♡ на карточке предложения, чтобы сохранить его.')] ));
 }
 function renderShop() {
   const q = $('#search').value.trim().toLocaleLowerCase(), cat = $('#category').value, g = $('#game-filter').value;
+  const min = $('#price-min').value === '' ? 0 : Number($('#price-min').value);
+  const max = $('#price-max').value === '' ? Infinity : Number($('#price-max').value);
   $('#category-chips').querySelectorAll('button').forEach(b => {
     b.setAttribute('aria-pressed', String(b.dataset.category === cat));
   });
   const items = state.listings.filter(l => l.status === 'published' && (!cat || l.category === cat)
-    && (g === '' || l.game === Number(g)) && (l.title + ' ' + game(l.game)?.name + ' ' + l.seller).toLocaleLowerCase().includes(q));
+    && (g === '' || l.game === Number(g)) && l.price >= min && l.price <= max
+    && (l.title + ' ' + game(l.game)?.name + ' ' + l.seller).toLocaleLowerCase().includes(q));
   const sort = $('#sort').value;
   if (sort === 'low') items.sort((a, b) => a.price - b.price);
   if (sort === 'high') items.sort((a, b) => b.price - a.price);
@@ -207,18 +272,48 @@ function renderShop() {
 }
 function renderGames() {
   const q = $('#game-search').value.trim().toLocaleLowerCase();
-  const games = state.games.filter(g => g.name.toLocaleLowerCase().includes(q));
-  const pages = Math.max(1, Math.ceil(games.length / 24)); gamePage = Math.min(gamePage, pages - 1);
-  const tiles = games.slice(gamePage * 24, gamePage * 24 + 24).map(g => {
-    const tile = button('', () => {
-      $('#game-filter').value = String(g.id); $('#category').value = ''; $('#search').value = ''; page = 0; location.hash = 'shop';
-    }, 'game-tile');
-    tile.append(cover(g)); return tile;
-  });
-  $('#game-grid').replaceChildren(...(tiles.length ? tiles : [empty('Игры не найдены.')]));
+  const games = state.games.filter(g => g.name.toLocaleLowerCase().includes(q)).sort((a,b) => a.name.localeCompare(b.name, 'ru'));
+  const letters = new Map();
+  for (const item of games) {
+    const first = item.name.trim().charAt(0).toLocaleUpperCase('ru');
+    const letter = /[A-ZА-ЯЁ]/u.test(first) ? first : '#';
+    if (!letters.has(letter)) letters.set(letter, []);
+    letters.get(letter).push(item);
+  }
+  const order = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', ...'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ', '#'];
+  const active = order.filter(letter => letters.has(letter));
   $('#games-count').textContent = 'Игр · ' + games.length;
-  $('#games-page').textContent = (gamePage + 1) + ' / ' + pages;
-  $('#games-prev').disabled = gamePage === 0; $('#games-next').disabled = gamePage + 1 >= pages;
+  const index = $('#game-index'), directory = $('#game-directory');
+  index.replaceChildren(...active.map(letter => {
+    const link = document.createElement('a'); link.href = '#game-letter-' + encodeURIComponent(letter); link.textContent = letter;
+    link.setAttribute('aria-label', 'Игры на букву ' + letter); return link;
+  }));
+  const sections = active.map(letter => {
+    const section = node('section', 'game-letter-group');
+    section.id = 'game-letter-' + letter;
+    section.append(node('h2', 'game-letter-heading', letter));
+    const grid = node('div', 'game-directory-grid');
+    for (const item of letters.get(letter)) {
+      const entry = node('article', 'game-directory-card');
+      const open = button(item.name, () => {
+        $('#game-filter').value = String(item.id); $('#category').value = ''; $('#search').value = '';
+        page = 0; location.hash = 'shop';
+      }, 'game-directory-title');
+      entry.append(open);
+      const types = node('div', 'game-directory-types');
+      for (const category of state.categories.slice(0, 5)) {
+        const categoryLink = button(category, () => {
+          $('#game-filter').value = String(item.id); $('#category').value = category; $('#search').value = '';
+          page = 0; location.hash = 'shop';
+        });
+        types.append(categoryLink, document.createTextNode(' · '));
+      }
+      if (types.lastChild) types.lastChild.remove();
+      entry.append(types); grid.append(entry);
+    }
+    section.append(grid); return section;
+  });
+  directory.replaceChildren(...(sections.length ? sections : [empty('Игры не найдены.')]));
 }
 function renderCart() {
   const root = $('#cart-content'); root.replaceChildren();
@@ -262,6 +357,15 @@ function orderCard(o, manage = false) {
   if (manage && o.commission !== undefined) card.append(node('p', 'muted', 'Комиссия · ' + money(o.commission)));
   for (const l of o.lines) card.append(node('p', '', l.title + ' × ' + l.quantity + ' · ' + money(l.price * l.quantity)));
   card.append(node('strong', 'price', money(o.total)));
+  if (!manage) card.append(button('Открыть спор по заказу', guarded(async () => {
+    const email = prompt('Почта для ответа поддержки');
+    if (!email) return;
+    const ticket = await mutate({ type: 'ticket.create', email,
+      subject: 'Спор по заказу ' + o.id,
+      message: 'Нужна помощь по заказу ' + o.id + '. Опишите проблему с товаром или выдачей.' });
+    ticketIds.unshift(ticket.id); ticketReceipts.unshift(ticket); remember();
+    toast('Обращение отправлено в поддержку');
+  })));
   if (manage) {
     const actions = node('div', 'actions');
     const next = o.status === 'new' ? [['В работу', 'processing'], ['Отменить', 'cancelled']]
@@ -289,6 +393,19 @@ function renderSupport() {
     return card;
   });
   $('#my-tickets').replaceChildren(...(cards.length ? cards : [empty('Обращений пока нет.')]));
+}
+function renderAdvertiserRequests() {
+  const requests = ticketReceipts.filter(ticket => /рекламное размещение/i.test(ticket.subject));
+  const root = $('#advertiser-requests');
+  if (!root) return;
+  root.replaceChildren(...(requests.length ? requests.map(ticket => {
+    const card = node('article', 'record');
+    card.append(node('span', 'tag', statusNames[ticket.status] || 'Отправлено'),
+      node('h3', '', ticket.subject), node('p', 'muted', ticket.id + ' · ' + date(ticket.created)),
+      node('p', '', ticket.message));
+    if (ticket.reply) card.append(node('p', 'success', 'Ответ: ' + ticket.reply));
+    return card;
+  }) : [empty('Заявок пока нет.')]));
 }
 function openListing(l = null) {
   editing = l?.id || '';
@@ -335,15 +452,21 @@ function renderAdmin() {
   $('#owner-stats').replaceChildren(...[
     [state.listings.filter(l => l.status === 'published').length, 'Публикаций'],
     [state.orders.filter(o => ['new', 'processing'].includes(o.status)).length, 'Активных заказов'],
+    [money(state.orders.filter(o => o.status === 'completed').reduce((n, o) => n + Number(o.total || 0), 0)), 'Продажи · завершённые'],
+    [money(state.orders.filter(o => o.status === 'completed').reduce((n, o) => n + Number(o.commission || 0), 0)), 'Комиссия · завершённые'],
     [state.tickets.filter(t => t.status === 'open').length, 'Открытых обращений']
   ].map(([n, label]) => {
     const el = node('div', 'stat'); el.append(node('strong', '', String(n)), node('span', '', label)); return el;
   }));
   const ownerItems = ownerTab === 'listings' ? state.listings.map(l => listingAdmin(l))
     : ownerTab === 'orders' ? state.orders.map(o => orderCard(o, true))
-    : ownerTab === 'settings' ? [settingsForm()] : state.tickets.map(ticketCard);
+    : ownerTab === 'settings' ? [settingsForm()]
+    : ownerTab === 'ads' ? state.tickets.filter(t => /реклам|партнёр|партнер|блогер/i.test(t.subject)).map(ticketCard)
+    : ownerTab === 'users' ? [empty('Управление пользователями появится после подключения входа и регистрации.')]
+    : state.tickets.map(ticketCard);
   $('#owner-content').replaceChildren(...(ownerItems.length ? ownerItems : [empty('Записей пока нет.')]));
   const modItems = modTab === 'pending' ? state.listings.filter(l => l.status === 'pending').map(l => listingAdmin(l, true))
+    : modTab === 'disputes' ? state.tickets.filter(t => /спор|возврат|заказ/i.test(t.subject)).map(ticketCard)
     : state.tickets.map(ticketCard);
   $('#moderation-content').replaceChildren(...(modItems.length ? modItems : [empty('Записей пока нет.')]));
   for (const [selector, tab] of [['#owner-tabs', ownerTab], ['#moderation-tabs', modTab]]) {
@@ -370,7 +493,7 @@ function settingsForm() {
 }
 function route() {
   const key = location.hash.slice(1) || 'shop';
-  const routes = preview ? ['shop', 'games', 'cart', 'account', 'seller', 'orders', 'support', 'rules', 'advertising', 'privacy', 'cookies'] : ['shop', 'games', 'cart', 'account', 'seller', 'orders', 'owner', 'moderation', 'support', 'rules', 'advertising', 'privacy', 'cookies'];
+  const routes = ['shop', 'games', 'cart', 'favorites', 'account', 'seller', 'orders', 'messages', 'finance', 'settings', 'profile', 'owner', 'moderation', 'support', 'rules', 'advertising', 'privacy', 'cookies'];
   const name = routes.includes(key) ? key : 'shop';
   document.querySelectorAll('.view').forEach(el => el.hidden = el.id !== name + '-view');
   document.querySelectorAll('.topbar a[href^="#"], .footer-links a').forEach(link => {
@@ -381,19 +504,79 @@ function route() {
   if (name === 'shop') renderShop();
   if (name === 'games') renderGames();
   if (name === 'cart') renderCart();
+  if (name === 'favorites') renderFavorites();
   if (name === 'seller') sellerWorkspace.render();
   if (name === 'orders') renderOrders();
+  if (name === 'messages') $('#inbox-conversations').replaceChildren(empty('Новых диалогов пока нет.'));
+  if (name === 'finance') renderFinance();
+  if (name === 'settings') renderProfileSettings();
+  if (name === 'profile') renderProfilePage();
   if (name === 'support') renderSupport();
   if (name === 'owner' || name === 'moderation') renderAdmin();
+  if (name === 'advertising') renderAdvertiserRequests();
+  if (name === 'owner' || name === 'moderation') {
+    const requiredRole = name === 'owner' ? 'owner' : 'moderator';
+    const allowed = panelRole === requiredRole;
+    $('#' + name + '-access-form').hidden = allowed;
+    if (name === 'owner') $('#owner-new').hidden = !allowed;
+    document.querySelector('#' + name + '-view .stats')?.toggleAttribute('hidden', !allowed);
+    document.querySelector('#' + name + '-view .tabs')?.toggleAttribute('hidden', !allowed);
+    document.querySelector('#' + name + '-view #owner-content, #' + name + '-view #moderation-content')?.toggleAttribute('hidden', !allowed);
+  }
   window.scrollTo(0, 0);
 }
-$('#search').oninput = $('#category').onchange = $('#game-filter').onchange = $('#sort').onchange = () => { page = 0; renderShop(); };
-$('#reset').onclick = () => { for (const s of ['#search', '#category', '#game-filter']) $(s).value = ''; $('#sort').value = 'new'; page = 0; renderShop(); };
+function addSearchHistory(value) {
+  const query = value.trim();
+  if (!query) return;
+  searchHistory = [query, ...searchHistory.filter(item => item.toLocaleLowerCase() !== query.toLocaleLowerCase())].slice(0, 8);
+  try { localStorage.setItem('kvestli-search-history', JSON.stringify(searchHistory)); } catch {}
+  renderSearchHistory();
+}
+function renderSearchHistory() {
+  const root = $('#search-history');
+  root.replaceChildren();
+  if (!searchHistory.length) { root.hidden = true; return; }
+  root.hidden = false;
+  root.append(node('span', 'search-history-title', 'Недавние запросы'));
+  for (const query of searchHistory) {
+    const item = button(query, () => { $('#header-game-search').value = query; $('#game-search').value = query; root.hidden = true; location.hash = 'games'; renderGames(); }, 'search-history-item');
+    root.append(item);
+  }
+  const clear = button('Очистить историю', () => { searchHistory = []; localStorage.removeItem('kvestli-search-history'); renderSearchHistory(); }, 'search-history-clear');
+  root.append(clear);
+}
+function renderFinance() {
+  const rows = receipts.map(order => ({ date: order.createdAt || order.date, title: 'Заказ ' + (order.id || ''), status: order.status || 'Оформлен', amount: Number(order.total || 0) }))
+    .sort((a,b) => new Date(b.date || 0) - new Date(a.date || 0));
+  $('#finance-purchases').textContent = money(rows.reduce((sum, row) => sum + row.amount, 0));
+  $('#finance-count').textContent = String(rows.length);
+  const body = $('#finance-rows');
+  body.replaceChildren(...(rows.length ? rows.map(row => {
+    const tr = document.createElement('tr');
+    for (const value of [row.date ? date(row.date) : '—', row.title, statusNames[row.status] || row.status, '− ' + money(row.amount)]) {
+      const td = document.createElement('td'); td.textContent = value; tr.append(td);
+    }
+    return tr;
+  }) : [(() => { const tr = document.createElement('tr'), td = document.createElement('td'); td.colSpan = 4; td.textContent = 'Операций пока нет'; tr.append(td); return tr; })()]));
+}
+function renderProfileSettings() {
+  const saved = (() => { try { return JSON.parse(localStorage.getItem('kvestli-profile-settings') || '{}'); } catch { return {}; } })();
+  const form = $('#profile-settings-form');
+  form.elements.name.value = saved.name || '';
+  form.elements.email.value = saved.email || '';
+}
+function renderProfilePage() {
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem('kvestli-profile-settings') || '{}'); } catch {}
+  const name = saved.name || 'Профиль Квестли';
+  $('#profile-page-name').textContent = name;
+  $('#profile-menu-name').textContent = saved.name || 'Профиль';
+  $('#profile-order-count').textContent = String(receipts.length);
+}
+$('#search').oninput = $('#category').onchange = $('#game-filter').onchange = $('#sort').onchange = $('#price-min').oninput = $('#price-max').oninput = () => { page = 0; renderShop(); };
+$('#reset').onclick = () => { for (const s of ['#search', '#category', '#game-filter', '#price-min', '#price-max']) $(s).value = ''; $('#sort').value = 'new'; page = 0; renderShop(); };
 $('#prev').onclick = () => { page--; renderShop(); };
 $('#next').onclick = () => { page++; renderShop(); };
 $('#game-search').oninput = () => { gamePage = 0; renderGames(); };
-$('#games-prev').onclick = () => { gamePage--; renderGames(); };
-$('#games-next').onclick = () => { gamePage++; renderGames(); };
 $('#new-listing').onclick = () => { location.hash = 'seller'; sellerWorkspace.open(); };
 $('#owner-new').onclick = () => openListing();
 $('#advert-contact').onclick = () => { $('#ticket-form').elements.subject.value = 'Рекламное размещение'; };
@@ -488,10 +671,10 @@ const providerIcons = {
   Discord: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#8589ff" d="M19.7 5.5a18 18 0 0 0-4.5-1.4l-.6 1.2a16.5 16.5 0 0 0-5.2 0l-.6-1.2a18 18 0 0 0-4.5 1.4C1.5 9.8.7 14 1.1 18.2a18 18 0 0 0 5.5 2.7l1.1-1.8-1.7-.8.4-.3c3.6 1.7 7.7 1.7 11.2 0l.5.3-1.7.8 1.1 1.8a18 18 0 0 0 5.5-2.7c.5-4.8-.8-9.3-3.3-12.7ZM8.7 15.5c-1 0-1.8-1-1.8-2.2s.8-2.2 1.8-2.2 1.8 1 1.8 2.2-.8 2.2-1.8 2.2Zm6.6 0c-1 0-1.8-1-1.8-2.2s.8-2.2 1.8-2.2 1.8 1 1.8 2.2-.8 2.2-1.8 2.2Z"/></svg>'
 };
 document.querySelectorAll('[data-providers]').forEach(container => {
-  const verb = container.dataset.providers === 'login' ? 'Войти' : 'Зарегистрироваться';
+  const verb = container.dataset.providers === 'login' ? 'Войти через ' : 'Зарегистрироваться через ';
   container.innerHTML = Object.entries(providerIcons).map(([name, icon]) =>
-    '<button type="button" class="account-provider" disabled>' + icon +
-    '<span>' + verb + ' через ' + name + '</span><span class="provider-arrow" aria-hidden="true">→</span></button>'
+    '<button type="button" class="account-provider" aria-label="' + verb + name + '" title="' + verb + name + '" disabled>' + icon +
+    '<span>' + name + '</span></button>'
   ).join('');
 });
 const accountTabs = [...document.querySelectorAll('.account-tabs [role="tab"]')];
@@ -514,6 +697,106 @@ accountTabs.forEach((tab, index) => {
     accountTabs[next].focus();
   };
 });
+for (const link of document.querySelectorAll('[data-account-tab]')) {
+  link.addEventListener('click', () => {
+    const tab = accountTabs.find(item => item.id === (link.dataset.accountTab === 'register' ? 'register-tab' : 'login-tab'));
+    if (tab) selectAccountTab(tab);
+  });
+}
+const languages = {
+  ru: ['🇷🇺','По-русски'], en: ['🇬🇧','English'], uk: ['🇺🇦','Українська']
+};
+function setLanguage(code) {
+  if (!languages[code]) return;
+  localStorage.setItem('kvestli-language', code);
+  $('#language-summary').innerHTML = '<span aria-hidden="true">' + languages[code][0] + '</span> <span id="language-label">' + languages[code][1] + '</span> <span aria-hidden="true">⌄</span>';
+  document.documentElement.lang = code;
+  document.querySelectorAll('.header-dropdown').forEach(item => item.open = false);
+}
+setLanguage(localStorage.getItem('kvestli-language') || 'ru');
+document.querySelectorAll('[data-language]').forEach(button => button.onclick = () => setLanguage(button.dataset.language));
+function renderCurrencyLabel() {
+  $('#currency-symbol').textContent = displayCurrency === 'USD' ? '$' : '₽';
+  $('#currency-label').textContent = displayCurrency === 'USD' ? 'Доллары' : 'Рубли';
+  const note = $('#currency-note');
+  note.hidden = displayCurrency !== 'USD';
+  note.textContent = displayCurrency === 'USD'
+    ? 'Показан справочный курс RUB → USD от ' + (usdRateDate || 'последней публикации Frankfurter').replaceAll('-', '.') + '. Заказ и оплата рассчитываются в рублях.'
+    : '';
+  document.querySelectorAll('.header-dropdown').forEach(item => item.open = false);
+}
+async function setCurrency(code) {
+  if (code === 'USD') {
+    try {
+      const response = await fetch('https://api.frankfurter.dev/v2/rate/rub/usd');
+      if (!response.ok) throw new Error();
+      const quote = await response.json();
+      if (!(quote.rate > 0)) throw new Error();
+      usdRate = quote.rate; usdRateDate = quote.date;
+    } catch {
+      toast('Курс доллара пока недоступен. Оставили рубли.');
+      return;
+    }
+  }
+  displayCurrency = code === 'USD' ? 'USD' : 'RUB';
+  localStorage.setItem('kvestli-currency', displayCurrency);
+  renderCurrencyLabel(); renderShop(); renderFavorites();
+}
+document.querySelectorAll('[data-currency]').forEach(button => button.onclick = () => setCurrency(button.dataset.currency));
+renderCurrencyLabel();
+if (displayCurrency === 'USD') setCurrency('USD');
+document.querySelectorAll('.help-dropdown a[data-help-request]').forEach(link => link.onclick = () => {
+  setTimeout(() => $('#ticket-form').elements.subject.value = 'Запрос в центр помощи', 0);
+});
+$('#header-game-search').oninput = event => {
+  $('#game-search').value = event.target.value;
+  renderSearchHistory();
+  if (location.hash !== '#games') location.hash = 'games';
+  else renderGames();
+};
+$('#header-game-search').onkeydown = event => {
+  if (event.key === 'Enter') { event.preventDefault(); addSearchHistory(event.target.value); $('#search-history').hidden = true; location.hash = 'games'; }
+  if (event.key === 'Escape') { event.target.value = ''; $('#game-search').value = ''; renderGames(); }
+};
+$('#header-game-search').onfocus = renderSearchHistory;
+document.addEventListener('click', event => { if (!event.target.closest('.header-search')) $('#search-history').hidden = true; });
+$('#search').onkeydown = event => { if (event.key === 'Enter') addSearchHistory(event.currentTarget.value); };
+$('#profile-settings-form').onsubmit = event => {
+  event.preventDefault(); const values = Object.fromEntries(new FormData(event.currentTarget));
+  localStorage.setItem('kvestli-profile-settings', JSON.stringify(values)); renderProfilePage(); toast('Настройки сохранены в этом браузере');
+};
+document.querySelectorAll('[data-settings-section]').forEach(button => button.onclick = () => {
+  document.querySelectorAll('[data-settings-section]').forEach(item => item.removeAttribute('aria-current'));
+  button.setAttribute('aria-current', 'page');
+  document.getElementById(button.dataset.settingsSection)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+document.querySelectorAll('[data-search-history-clear]').forEach(button => button.onclick = () => {
+  searchHistory = []; localStorage.removeItem('kvestli-search-history'); renderSearchHistory(); document.querySelector('.profile-menu').open = false; toast('История поиска очищена');
+});
+document.querySelectorAll('[data-signout]').forEach(button => button.onclick = () => {
+  document.querySelector('.profile-menu').open = false; location.hash = 'account'; toast('Подключите вход, чтобы завершать сеанс аккаунта');
+});
+async function unlockPanel(event, role) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const key = form.elements.key.value.trim();
+  try {
+    const response = await fetch('/api/panel', { headers: { Authorization: 'Bearer ' + key } });
+    const body = await response.json();
+    if (!response.ok) throw new Error(body.error || 'Не удалось открыть панель.');
+    if (body.role !== role) throw new Error('Этот ключ предназначен для другой панели.');
+    panelRole = role; panelKey = key;
+    sessionStorage.setItem('kvestli-panel-role', role);
+    sessionStorage.setItem('kvestli-panel-key', key);
+    state = body;
+    form.reset();
+    route();
+    renderAdmin();
+    toast('Панель открыта');
+  } catch (error) { toast(error.message || 'Не удалось открыть панель.'); }
+}
+$('#owner-access-form').onsubmit = event => unlockPanel(event, 'owner');
+$('#moderation-access-form').onsubmit = event => unlockPanel(event, 'moderator');
 $('#listing-form').onsubmit = guarded(async e => {
   e.preventDefault(); const fields = Object.fromEntries(new FormData(e.currentTarget));
   await mutate({ ...fields, type: editing ? 'listing.update' : 'listing.create', id: editing });
@@ -523,6 +806,20 @@ $('#ticket-form').onsubmit = guarded(async e => {
   e.preventDefault(); const form = e.currentTarget, fields = Object.fromEntries(new FormData(form));
   const ticket = await mutate({ ...fields, type: 'ticket.create' });
   ticketIds.unshift(ticket.id); ticketReceipts.unshift(ticket); remember(); form.reset(); renderSupport(); toast('Обращение отправлено');
+});
+$('#advertiser-form').onsubmit = guarded(async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const fields = Object.fromEntries(new FormData(form));
+  const ticket = await mutate({
+    type: 'ticket.create',
+    email: fields.email,
+    subject: 'Рекламное размещение · ' + fields.platform,
+    message: 'Формат: ' + fields.format + '\nКанал: ' + fields.channel +
+      '\nАудитория: ' + (fields.audience || 'не указана') + '\n\n' + fields.message
+  });
+  ticketIds.unshift(ticket.id); ticketReceipts.unshift(ticket); remember();
+  form.reset(); renderAdvertiserRequests(); toast('Заявка отправлена');
 });
 $('#owner-tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { ownerTab = b.dataset.tab; renderAdmin(); } };
 $('#moderation-tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { modTab = b.dataset.tab; renderAdmin(); } };

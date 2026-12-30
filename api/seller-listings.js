@@ -13,7 +13,7 @@ function listingFields(body) {
     throw new Error('Проверьте цену и остаток.');
   }
   const image = typeof body.image === 'string' ? body.image : '';
-  if (image && (image.length > 600000 || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(image))) {
+  if (image && (image.length > 180000 || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(image))) {
     throw new Error('Выберите изображение JPEG, PNG или WebP.');
   }
   return { game, category: body.category, price: Math.round(price * 100) / 100, stock,

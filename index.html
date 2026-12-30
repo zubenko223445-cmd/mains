@@ -11,15 +11,36 @@
   <script type="module" src="/app.js"></script>
 </head>
 <body>
-  <header class="topbar">
+  <header class="topbar light-topbar">
     <div class="shell nav">
       <a class="brand" href="#shop" aria-label="Квестли — на главную"><img class="brand-icon" src="/brand/mark.svg" alt=""> Квестли</a>
-      <nav aria-label="Основное меню">
-        <a href="#shop">Витрина</a><a href="#games">Игры</a><a href="#account">Кабинет</a><a href="#seller">Продавцам</a><a href="#support">Поддержка</a><a class="partner-nav" href="#advertising">Рекламодателям</a>
+      <label class="header-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="header-game-search" type="search" placeholder="Поиск по играм" aria-label="Поиск по играм"><kbd>↵</kbd><div id="search-history" class="search-history" hidden></div></label>
+      <nav class="main-nav" aria-label="Основное меню">
+        <details class="header-dropdown help-dropdown">
+          <summary>Помощь <span aria-hidden="true">⌄</span></summary>
+          <div><a href="#rules">Правила площадки</a><a href="#support">Центр помощи</a><a href="#support" data-help-request>Отправить запрос</a><a href="#seller">Продавцам</a></div>
+        </details>
+        <a href="#favorites">Избранное</a>
       </nav>
-      <div class="nav-actions">
-        <a class="cart-link" href="#cart">Корзина <span id="cart-count">0</span></a>
-        <details class="manage-menu"><summary>Управление</summary>
+      <nav class="member-navigation" aria-label="Разделы аккаунта" hidden>
+        <a href="#orders">Покупки</a><a href="#messages">Сообщения</a><a href="#finance">Финансы</a>
+      </nav>
+      <div class="nav-actions topbar-actions">
+        <details class="header-dropdown language-dropdown">
+          <summary id="language-summary"><span aria-hidden="true">🇷🇺</span> <span id="language-label">По-русски</span> <span aria-hidden="true">⌄</span></summary>
+          <div class="choice-menu"><button type="button" data-language="ru">Русский <span>🇷🇺</span></button><button type="button" data-language="en">English <span>🇬🇧</span></button><button type="button" data-language="uk">Українська <span>🇺🇦</span></button></div>
+        </details>
+        <details class="header-dropdown currency-dropdown">
+          <summary id="currency-summary"><span id="currency-symbol">₽</span> <span id="currency-label">Рубли</span> <span aria-hidden="true">⌄</span></summary>
+          <div class="choice-menu"><button type="button" data-currency="RUB">Рубли <span>₽</span></button><button type="button" data-currency="USD">Доллары <span>$</span></button></div>
+        </details>
+        <a class="header-login" href="#account" data-account-tab="login">Войти</a>
+        <a class="header-register" href="#account" data-account-tab="register">Регистрация</a>
+        <details class="profile-menu" hidden><summary><span class="profile-menu-avatar">К</span><span id="profile-menu-name">Профиль</span><span aria-hidden="true">⌄</span></summary>
+          <div><a href="#profile">Мой профиль</a><a href="#settings">Настройки</a><button type="button" data-search-history-clear>Очистить историю поиска</button><button type="button" data-signout>Выйти</button></div>
+        </details>
+        <a class="cart-link" href="#cart" aria-label="Корзина">Корзина <span id="cart-count">0</span></a>
+        <details class="manage-menu"><summary>⋯</summary>
           <div><a href="#owner">Панель владельца</a><a href="#moderation">Панель модератора</a><a href="#support">Поддержка</a></div>
         </details>
       </div>
@@ -43,12 +64,19 @@
       <div class="filters">
         <select id="category" aria-label="Категория"><option value="">Все категории</option></select>
         <select id="game-filter" aria-label="Игра"><option value="">Все игры</option></select>
+        <label class="price-filter"><span>Цена от</span><input id="price-min" type="number" min="0" step="1" inputmode="numeric" aria-label="Минимальная цена"></label>
+        <label class="price-filter"><span>до</span><input id="price-max" type="number" min="0" step="1" inputmode="numeric" aria-label="Максимальная цена"></label>
         <select id="sort" aria-label="Сортировка"><option value="new">Сначала новые</option><option value="low">Сначала дешевле</option><option value="high">Сначала дороже</option></select>
         <button id="reset">Сбросить</button>
       </div>
       <p id="result-count" class="muted" role="status"></p>
+      <p id="currency-note" class="currency-note" hidden></p>
       <div id="product-grid" class="product-grid"></div>
       <div class="pager"><button id="prev">← Назад</button><span id="page-label"></span><button id="next">Далее →</button></div>
+    </section>
+    <section id="favorites-view" class="view" hidden>
+      <div class="section-head"><div><span class="kicker">ТВОЯ КОЛЛЕКЦИЯ</span><h1>Избранное</h1></div></div>
+      <p class="muted">Сохранённые предложения в этом браузере.</p><div id="favorites-grid" class="product-grid"></div>
     </section>
     <section id="advertising-view" class="view" hidden>
       <div class="partner-hero">
@@ -94,38 +122,62 @@
         <div class="campaign-grid"><article class="campaign-card"><img src="/brand/campaign/violet-banner.svg" alt="Игровой маркетплейс"><div><strong>Игровой маркетплейс</strong><a class="download-link" href="/brand/campaign/violet-banner.svg" download>Скачать SVG</a></div></article><article class="campaign-card"><img src="/brand/campaign/cyan-banner.svg" alt="Игровые товары"><div><strong>Игровые товары</strong><a class="download-link" href="/brand/campaign/cyan-banner.svg" download>Скачать SVG</a></div></article><article class="campaign-card"><img src="/brand/campaign/rose-banner.svg" alt="Продавай на Квестли"><div><strong>Продавай на Квестли</strong><a class="download-link" href="/brand/campaign/rose-banner.svg" download>Скачать SVG</a></div></article></div>
         <div class="partner-assets">
         <div><span class="kicker">БРЕНД</span><h2>Логотип и баннер</h2></div>
-        <div class="partner-downloads"><a class="download-link" href="/brand/logo.svg" download>Логотип SVG</a><a class="download-link" href="/brand/advertising-banner.svg" download>Баннер SVG</a></div>
+        <div class="partner-downloads"><a class="download-link" href="/brand/logo.svg" download>Логотип SVG</a><a class="download-link" href="/brand/advertising-banner.svg" download>Баннер SVG</a><a class="download-link" href="/brand/mascot.svg" download>Маскот SVG</a><a class="download-link" href="/BRAND-BOOK.md" download>Брендбук</a></div>
       </div>
+      <div class="advertiser-workspace">
+        <div><span class="kicker">СОТРУДНИЧЕСТВО</span><h2>Заявка на размещение</h2><p class="muted">Расскажите о площадке и желаемом формате. Ответ придёт на указанную почту.</p></div>
+        <form id="advertiser-form" class="form-card advertiser-form">
+          <div class="form-row"><label>Контактная почта<input name="email" type="email" required maxlength="254" placeholder="you@example.com"></label>
+            <label>Платформа<select name="platform"><option>TikTok</option><option>YouTube</option><option>Twitch</option><option>Другое</option></select></label></div>
+          <label>Ссылка на канал<input name="channel" type="url" required maxlength="500" placeholder="https://…"></label>
+          <div class="form-row"><label>Формат<select name="format"><option>Короткий ролик</option><option>Интеграция в видео</option><option>Стрим</option><option>Публикация</option></select></label>
+            <label>Планируемая аудитория<input name="audience" type="number" min="0" max="1000000000" placeholder="Необязательно"></label></div>
+          <label>Сообщение<textarea name="message" required maxlength="2000" rows="4" placeholder="Расскажите о канале и идее размещения"></textarea></label>
+          <button class="primary">Отправить заявку</button>
+        </form>
+      </div>
+      <div class="advertiser-history"><h2>Мои заявки</h2><p class="muted">Заявки отображаются в этом браузере.</p><div id="advertiser-requests"></div></div>
     </section>
     <section id="games-view" class="view" hidden>
-      <div class="section-head"><div><span class="kicker">КАТАЛОГ</span><h1>Все игры</h1></div></div>
-      <label class="search light-search"><span>⌕</span><input id="game-search" type="search" placeholder="Найти игру"></label>
-      <p id="games-count" class="muted"></p><div id="game-grid" class="game-grid"></div>
-      <div class="pager"><button id="games-prev">← Назад</button><span id="games-page"></span><button id="games-next">Далее →</button></div>
+      <div class="section-head"><div><span class="kicker">КАТАЛОГ ИГР</span><h1>Все игры</h1></div><p id="games-count" class="muted"></p></div>
+      <input id="game-search" type="hidden">
+      <div class="game-directory-layout"><nav id="game-index" class="game-index" aria-label="Буквы алфавита"></nav><div id="game-directory" class="game-directory"></div></div>
     </section>
     <section id="cart-view" class="view" hidden><div class="section-head"><div><span class="kicker">ПОКУПКА</span><h1>Корзина</h1></div></div><div id="cart-content"></div></section>
     <section id="account-view" class="view" hidden>
       <div class="section-head"><div><span class="kicker">ЛИЧНОЕ ПРОСТРАНСТВО</span><h1>Кабинет</h1></div></div>
       <div class="account-card">
-        <div class="account-card-top">
-          <span class="account-symbol" aria-hidden="true">К</span>
-          <div><span class="kicker">КВЕСТЛИ ID</span><h2>Личный кабинет</h2></div>
-        </div>
+        <div class="account-card-top"><span class="kicker">КВЕСТЛИ ID</span><span class="account-availability">Личный кабинет</span></div>
         <div class="account-tabs" role="tablist" aria-label="Доступ к кабинету">
           <button type="button" id="login-tab" role="tab" aria-selected="true" aria-controls="login-panel" tabindex="0">Вход</button>
           <button type="button" id="register-tab" role="tab" aria-selected="false" aria-controls="register-panel" tabindex="-1">Регистрация</button>
         </div>
         <section class="account-panel" id="login-panel" role="tabpanel" aria-labelledby="login-tab">
-          <h3>С возвращением</h3>
-          <p>Выберите сервис для входа в кабинет.</p>
+          <h3 class="account-sr-only">Войти в кабинет</h3>
+          <p>Через сервисы:</p>
           <div class="account-providers" data-providers="login"></div>
+          <div class="account-divider"><span>Или по почте</span></div>
+          <form class="account-form" aria-label="Вход по почте">
+            <label class="account-field"><span class="account-sr-only">Имя или почта</span><input type="text" placeholder="Имя или почта" autocomplete="username" disabled></label>
+            <label class="account-field"><span class="account-sr-only">Пароль</span><input type="password" placeholder="Пароль" autocomplete="current-password" disabled></label>
+            <button type="button" class="account-forgot" disabled>Забыли пароль?</button>
+            <button type="button" class="primary account-submit" disabled>Войти</button>
+          </form>
         </section>
         <section class="account-panel" id="register-panel" role="tabpanel" aria-labelledby="register-tab" hidden>
-          <h3>Создать аккаунт</h3>
-          <p>Выберите сервис для регистрации в Квестли.</p>
+          <h3 class="account-sr-only">Создать аккаунт</h3>
+          <p>Через сервисы:</p>
           <div class="account-providers" data-providers="register"></div>
+          <div class="account-divider"><span>Или по почте</span></div>
+          <form class="account-form" aria-label="Регистрация по почте">
+            <label class="account-field"><span class="account-sr-only">Имя или ник</span><input type="text" placeholder="Имя или ник" autocomplete="username" disabled><small>Латинские буквы и цифры</small></label>
+            <label class="account-field"><span class="account-sr-only">Почта</span><input type="email" placeholder="Почта" autocomplete="email" disabled><small>Понадобится для уведомлений о заказах</small></label>
+            <label class="account-field"><span class="account-sr-only">Пароль</span><input type="password" placeholder="Пароль" autocomplete="new-password" disabled><small>Минимум 8 символов</small></label>
+            <label class="account-consent"><input type="checkbox" disabled><span>Принимаю <a href="#rules">правила площадки</a> и <a href="#privacy">политику конфиденциальности</a></span></label>
+            <button type="button" class="primary account-submit" disabled>Зарегистрироваться</button>
+          </form>
         </section>
-        <p class="account-availability">Вход через внешние сервисы пока недоступен.</p>
+        <p class="account-availability">Авторизация станет доступна после настройки OAuth провайдеров.</p>
       </div>
     </section>
     <section id="seller-view" class="view" hidden>
@@ -140,16 +192,42 @@
       <div id="seller-content" class="seller-content"></div>
     </section>
     <section id="orders-view" class="view" hidden><div class="section-head"><div><span class="kicker">ПОКУПКА</span><h1>Мои заказы</h1></div></div><p class="muted">Заказы, оформленные в этом браузере.</p><div id="orders-content"></div></section>
+    <section id="messages-view" class="view" hidden>
+      <div class="section-head"><div><span class="kicker">КВЕСТЛИ ID</span><h1>Сообщения</h1></div></div>
+      <div class="inbox-layout"><aside class="inbox-list"><h2>Диалоги</h2><div id="inbox-conversations" class="inbox-conversations"></div></aside><div class="inbox-empty"><div class="inbox-bubble" aria-hidden="true">••</div><h2>Здесь будут ваши диалоги</h2><p>Начните с покупки или откройте обращение в поддержку.</p><a class="primary" href="#shop">Перейти в каталог</a><span class="muted">Чат покупателя с продавцом появится после подключения аккаунтов.</span></div></div>
+    </section>
+    <section id="finance-view" class="view" hidden>
+      <div class="section-head"><div><span class="kicker">КВЕСТЛИ ID</span><h1>Финансы</h1></div></div>
+      <div class="finance-summary"><article><span>Баланс</span><strong>0 ₽</strong></article><article><span>Покупки</span><strong id="finance-purchases">0 ₽</strong></article><article><span>Операции</span><strong id="finance-count">0</strong></article></div>
+      <p class="notice finance-notice">Онлайн-оплата, возвраты и вывод средств пока не подключены. Здесь появится история операций после настройки платёжного сервиса.</p><div class="account-table-wrap"><table class="account-table"><thead><tr><th>Дата</th><th>Операция</th><th>Статус</th><th>Сумма</th></tr></thead><tbody id="finance-rows"></tbody></table></div>
+    </section>
+    <section id="settings-view" class="view" hidden>
+      <div class="section-head"><div><span class="kicker">КВЕСТЛИ ID</span><h1>Настройки</h1></div></div>
+      <div class="settings-layout"><nav class="settings-menu" aria-label="Настройки аккаунта"><button type="button" data-settings-section="personal" aria-current="page">Личное</button><button type="button" data-settings-section="settings-notifications">Уведомления</button><button type="button" data-settings-section="settings-security">Безопасность</button></nav><div class="settings-content"><section id="personal"><h2>Личная информация</h2><p class="muted">Изменения сохраняются в этом браузере до подключения аккаунта.</p><form id="profile-settings-form" class="form-card"><label>Имя профиля<input name="name" maxlength="40" placeholder="Например, PlayerOne"></label><label>Почта<input name="email" type="email" maxlength="254" placeholder="name@example.com"></label><button class="primary">Сохранить настройки</button></form></section><section id="settings-notifications"><h2>Уведомления</h2><label class="setting-toggle"><input type="checkbox" checked> Уведомления о заказах</label><label class="setting-toggle"><input type="checkbox"> Новости и предложения</label></section><section id="settings-security"><h2>Безопасность</h2><p class="muted">Смена пароля и двухфакторная защита станут доступны после подключения авторизации.</p><button type="button" disabled>Настроить двухфакторную защиту</button></section></div></div>
+    </section>
+    <section id="profile-view" class="view" hidden>
+      <div class="profile-cover"><img src="/brand/hero-art.svg" alt=""></div><div class="profile-identity"><div class="profile-large-avatar">К</div><div><h1 id="profile-page-name">Профиль Квестли</h1><p class="muted">Участник площадки</p></div><a class="secondary" href="#settings">Настройки профиля</a></div><div class="profile-overview"><article><span>Дата регистрации</span><strong>После входа</strong></article><article><span>Покупки</span><strong id="profile-order-count">0</strong></article><article><span>Отзывы</span><strong>Пока нет</strong></article></div><p class="notice">Публичный профиль продавца и рейтинги появятся после подключения аккаунтов и отзывов.</p>
+    </section>
     <section id="owner-view" class="view" hidden>
       <div class="section-head"><div><span class="kicker">УПРАВЛЕНИЕ</span><h1>Панель владельца</h1></div><button id="owner-new" class="primary">＋ Объявление</button></div>
+      <form id="owner-access-form" class="panel-access form-card">
+        <h2>Доступ владельца</h2><p class="muted">Введите ключ доступа владельца, заданный в настройках Vercel.</p>
+        <label>Ключ владельца<input name="key" type="password" autocomplete="current-password" required></label>
+        <button class="primary">Открыть панель</button>
+      </form>
       <div id="owner-stats" class="stats"></div>
-      <div class="tabs" id="owner-tabs"><button data-tab="listings" class="active">Объявления</button><button data-tab="orders">Заказы</button><button data-tab="tickets">Обращения</button><button data-tab="settings">Настройки</button></div>
+      <div class="tabs" id="owner-tabs"><button data-tab="listings" class="active">Объявления</button><button data-tab="orders">Заказы</button><button data-tab="tickets">Обращения</button><button data-tab="ads">Реклама</button><button data-tab="users">Пользователи</button><button data-tab="settings">Настройки</button></div>
       <div id="owner-content"></div>
     </section>
     <section id="moderation-view" class="view" hidden>
       <div class="section-head"><div><span class="kicker">УПРАВЛЕНИЕ</span><h1>Панель модератора</h1></div></div>
       <p class="muted">Проверка новых объявлений и обработка обращений.</p>
-      <div class="tabs" id="moderation-tabs"><button data-tab="pending" class="active">На проверке</button><button data-tab="tickets">Обращения</button></div>
+      <form id="moderation-access-form" class="panel-access form-card">
+        <h2>Доступ модератора</h2><p class="muted">Введите ключ модератора, заданный владельцем в настройках Vercel.</p>
+        <label>Ключ модератора<input name="key" type="password" autocomplete="current-password" required></label>
+        <button class="primary">Открыть панель</button>
+      </form>
+      <div class="tabs" id="moderation-tabs"><button data-tab="pending" class="active">На проверке</button><button data-tab="tickets">Жалобы</button><button data-tab="disputes">Споры</button></div>
       <div id="moderation-content"></div>
     </section>
     <section id="support-view" class="view" hidden>

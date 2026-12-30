@@ -79,8 +79,8 @@ export function initSellerWorkspace({ getState, toast, money }) {
       canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
       bitmap.close();
       let output = canvas.toDataURL('image/jpeg', .82);
-      for (let quality = .72; output.length > 600000 && quality >= .32; quality -= .1) output = canvas.toDataURL('image/jpeg', quality);
-      if (output.length > 600000) throw new Error('Изображение слишком большое.');
+      for (let quality = .72; output.length > 180000 && quality >= .22; quality -= .1) output = canvas.toDataURL('image/jpeg', quality);
+      if (output.length > 180000) throw new Error('Изображение слишком большое.');
       image = output; photoPreview();
     } catch (e) { toast(e.message || 'Не удалось прочитать изображение.'); }
   };
