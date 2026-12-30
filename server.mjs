@@ -8,6 +8,7 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 const dataDir = path.join(root, 'data');
 const dataFile = path.join(dataDir, 'market.json');
 const games = JSON.parse(fs.readFileSync(path.join(root, 'games.json'), 'utf8'));
+const cloud = globalThis.process?.env?.DATABASE_URL ? await import('./lib/cloud-market.js') : null;
 fs.mkdirSync(dataDir, { recursive: true });
 let state = fs.existsSync(dataFile) ? JSON.parse(fs.readFileSync(dataFile, 'utf8')) : initial(games);
 function save() {
@@ -27,10 +28,24 @@ function listingFields(b) {
   const game = Number(b.game), price = Number(b.price), stock = Number(b.stock);
   requireValue(games.some(g => g.id === game) && categories.includes(b.category), 'Выберите игру и категорию.');
   requireValue(Number.isFinite(price) && price > 0 && price <= 10000000 && Number.isInteger(stock) && stock >= 0 && stock <= 100000, 'Проверьте цену и количество.');
+  let image = '';
+  if (b.image) {
+    const url = new URL(b.image);
+    requireValue(['https:', 'http:'].includes(url.protocol), 'Укажите адрес изображения.');
+    image = url.href;
+  }
   return { game, price: Math.round(price * 100) / 100, stock, category: b.category,
-    title: text(b.title), seller: text(b.seller, 60), description: text(b.description, 2000) };
+    title: text(b.title), seller: text(b.seller, 60), description: text(b.description, 2000), image };
 }
 function action(b) {
+  if (b.type === 'settings.update') {
+    const commission = Number(b.commission);
+    requireValue(Number.isFinite(commission) && commission >= 0 && commission <= 100, 'Проверьте комиссию.');
+    const supportEmail = String(b.supportEmail || '').trim();
+    requireValue(!supportEmail || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supportEmail), 'Проверьте адрес поддержки.');
+    state.settings = { currency: 'RUB', commission, supportEmail };
+    return state.settings;
+  }
   if (b.type === 'listing.create') {
     const item = { ...listingFields(b), id: id('L'), status: 'pending', created: now(), sample: false };
     state.listings.unshift(item); return item;
@@ -95,7 +110,10 @@ function json(res, code, body) {
 }
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
-  if (req.method === 'GET' && url.pathname === '/api/state') return json(res, 200, { games, categories, ...state });
+  if (req.method === 'GET' && url.pathname === '/api/state') {
+    try { return json(res, 200, cloud ? await cloud.managementState() : { games, categories, ...state }); }
+    catch { return json(res, 503, { error: 'База временно недоступна.' }); }
+  }
   if (req.method === 'POST' && url.pathname === '/api/action') {
     try {
       let body = '';
@@ -103,7 +121,14 @@ const server = http.createServer(async (req, res) => {
         body += chunk;
         if (body.length > 16000) throw new Error('Слишком большой запрос.');
       }
-      const result = action(JSON.parse(body)); save(); return json(res, 200, { result });
+      const input = JSON.parse(body);
+      let result;
+      if (cloud) {
+        if (input.type === 'order.create') result = await cloud.createOrder(input.items, input.email);
+        else if (input.type === 'ticket.create') result = await cloud.createTicket(input.subject, input.message, input.email);
+        else result = await cloud.manage(input, listingFields);
+      } else { result = action(input); save(); }
+      return json(res, 200, { result });
     } catch (e) { return json(res, 400, { error: e.message }); }
   }
   const file = files.get(url.pathname === '/' ? '/index.html' : url.pathname);

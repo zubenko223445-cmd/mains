@@ -86,6 +86,7 @@ dialog::backdrop{background:#090a15b8;backdrop-filter:blur(4px)}dialog .form-car
 .price-block{display:grid;gap:0;line-height:1.25}.price-caption{font-size:11px;color:var(--muted)}
 .detail-button{background:#7859f526;border-color:#7859f566;color:#ddd4ff;font-size:13px;font-weight:700;padding:9px 11px;white-space:nowrap}
 .detail-button:hover{background:#7859f54a;color:white}
+#cart-content .record>label{display:grid;gap:5px;margin-top:14px;max-width:390px;color:var(--muted);font-size:14px}
 @media(min-width:1100px){.product-body{padding:18px}}
 @media(max-width:800px){#product-grid{gap:12px}.product-body{padding:14px}}
 @media(max-width:480px){#product-grid{gap:10px}.product-body{padding:11px;gap:8px}.product-body h3{font-size:16px}.product-cover{min-height:94px;padding:9px;aspect-ratio:1.55}.product-cover>span:first-of-type{font-size:14px}.availability{top:6px;right:6px;font-size:9px;padding:3px 6px}.product-bottom{gap:8px}.category-chip{font-size:12px;padding:7px 10px}.seller-info{font-size:12px}}

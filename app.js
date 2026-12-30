@@ -17,6 +17,8 @@ const statusNames = { published: 'Опубликовано', pending: 'На пр
   new: 'Новый', processing: 'В работе', completed: 'Завершён', cancelled: 'Отменён', open: 'Открыто', closed: 'Закрыто' };
 let state = { games: [], categories: [], listings: [], orders: [], tickets: [] }, covers = {};
 let cart = [], orderIds = [], ticketIds = [], page = 0, gamePage = 0, ownerTab = 'listings', modTab = 'pending', editing = '';
+let receipts = [];
+let ticketReceipts = [];
 let toastTimer;
 function toast(message) {
   const el = $('#toast'); el.textContent = message; el.hidden = false;
@@ -26,15 +28,21 @@ try {
   cart = JSON.parse(localStorage.getItem('lotbox-cart') || '[]');
   orderIds = JSON.parse(localStorage.getItem('lotbox-orders') || '[]');
   ticketIds = JSON.parse(localStorage.getItem('lotbox-tickets') || '[]');
+  receipts = JSON.parse(localStorage.getItem('lotbox-receipts') || '[]');
+  ticketReceipts = JSON.parse(localStorage.getItem('lotbox-ticket-receipts') || '[]');
   if (!Array.isArray(cart)) cart = [];
   if (!Array.isArray(orderIds)) orderIds = [];
   if (!Array.isArray(ticketIds)) ticketIds = [];
-} catch { cart = []; orderIds = []; ticketIds = []; }
+  if (!Array.isArray(receipts)) receipts = [];
+  if (!Array.isArray(ticketReceipts)) ticketReceipts = [];
+} catch { cart = []; orderIds = []; ticketIds = []; receipts = []; ticketReceipts = []; }
 function remember() {
   try {
     localStorage.setItem('lotbox-cart', JSON.stringify(cart));
     localStorage.setItem('lotbox-orders', JSON.stringify(orderIds));
     localStorage.setItem('lotbox-tickets', JSON.stringify(ticketIds));
+    localStorage.setItem('lotbox-receipts', JSON.stringify(receipts));
+    localStorage.setItem('lotbox-ticket-receipts', JSON.stringify(ticketReceipts));
   } catch { /* Browser storage may be unavailable. */ }
 }
 async function refresh() {
@@ -43,12 +51,16 @@ async function refresh() {
   if (!response.ok) throw new Error('Сервер недоступен.');
   state = await response.json();
   if (preview && state.database) {
-    $('#connection').textContent = 'Каталог загружен из облачной базы. Оформление заказов пока отключено.';
+    $('#connection').textContent = 'Каталог подключён к облачной базе. Оплата пока недоступна.';
+  } else if (preview) {
+    $('#connection').textContent = 'Облачная база недоступна. Показана сохранённая витрина.';
   }
   if (!preview) $('#connection').hidden = true;
 }
 async function mutate(payload) {
-  const response = await fetch('/api/action', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+  const endpoint = preview ? (payload.type === 'order.create' ? '/api/orders' : payload.type === 'ticket.create' ? '/api/tickets' : '') : '/api/action';
+  if (!endpoint || (preview && !state.database)) throw new Error('Облачная база недоступна.');
+  const response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
   const body = await response.json();
   if (!response.ok) throw new Error(body.error || 'Не удалось сохранить.');
   await refresh(); return body.result;
@@ -97,6 +109,11 @@ function product(l) {
   const card = node('article', 'product');
   const g = game(l.game);
   const artwork = cover(g); artwork.classList.add('product-cover');
+  if (l.image) {
+    let img = artwork.querySelector('img');
+    if (!img) { img = node('img'); img.alt = ''; artwork.prepend(img); }
+    img.src = l.image;
+  }
   artwork.style.setProperty('--cover-hue', String((l.game * 43 + 245) % 360));
   const availability = node('span', 'availability', l.stock ? 'В наличии' : 'Нет в наличии');
   if (!l.stock) availability.classList.add('sold-out');
@@ -170,12 +187,20 @@ function renderCart() {
   if (!root.children.length) { root.append(empty('Корзина пуста. Добавьте товар из витрины.')); return; }
   const summary = node('div', 'record'); summary.append(node('strong', 'price', 'Итого · ' + money(total)));
   const actions = node('div', 'actions');
-  actions.append(button('Оформить заказ', guarded(async () => {
-    const order = await mutate({ type: 'order.create', items: cart });
-    orderIds.unshift(order.id); cart = []; remember(); updateCartCount(); location.hash = 'orders'; route(); toast('Заказ создан');
+  const email = node('input'); email.type = 'email'; email.placeholder = 'Почта для выдачи заказа'; email.required = true;
+  if (preview) { const label = node('label', '', 'Контактная почта'); label.append(email); summary.append(label); }
+  actions.append(button('Оформить заказ', guarded(async e => {
+    if (preview && !email.reportValidity()) return;
+    const submit = e.currentTarget; submit.disabled = true;
+    let order;
+    try { order = await mutate({ type: 'order.create', items: cart, email: email.value }); }
+    finally { submit.disabled = false; }
+    orderIds.unshift(order.id); receipts.unshift(order); cart = []; remember(); updateCartCount(); location.hash = 'orders'; route(); toast('Заказ создан');
   }), 'primary'));
   if (preview) {
-    summary.append(node('p', 'muted', 'Оформление заказов пока недоступно в опубликованной витрине.'));
+    const samples = cart.some(x => listing(x.id)?.sample);
+    summary.append(node('p', 'muted', samples ? 'Примеры объявлений нельзя заказать.' : 'Заказ будет создан без оплаты.'));
+    if (state.database && !samples) summary.append(actions);
   } else summary.append(actions);
   root.append(summary);
 }
@@ -183,12 +208,14 @@ function orderCard(o, manage = false) {
   const card = node('article', 'record');
   card.append(node('span', 'tag', statusNames[o.status] || o.status), node('h3', '', 'Заказ ' + o.id),
     node('p', 'muted', date(o.created)));
+  if (manage && o.email) card.append(node('p', 'muted', 'Контакт · ' + o.email));
+  if (manage && o.commission !== undefined) card.append(node('p', 'muted', 'Комиссия · ' + money(o.commission)));
   for (const l of o.lines) card.append(node('p', '', l.title + ' × ' + l.quantity + ' · ' + money(l.price * l.quantity)));
   card.append(node('strong', 'price', money(o.total)));
   if (manage) {
     const actions = node('div', 'actions');
     const next = o.status === 'new' ? [['В работу', 'processing'], ['Отменить', 'cancelled']]
-      : o.status === 'processing' ? [['Завершить', 'completed'], ['Отменить', 'cancelled']] : [];
+      : o.status === 'processing' ? [['Отметить выдачу', 'completed'], ['Отменить', 'cancelled']] : [];
     for (const [label, status] of next) actions.append(button(label, guarded(async () => {
       await mutate({ type: 'order.status', id: o.id, status }); renderAdmin(); toast('Статус обновлён');
     })));
@@ -197,11 +224,14 @@ function orderCard(o, manage = false) {
   return card;
 }
 function renderOrders() {
-  const orders = orderIds.map(id => state.orders.find(o => o.id === id)).filter(Boolean);
+  const orders = orderIds.map(id => (preview ? receipts : state.orders).find(o => o.id === id)).filter(Boolean);
   $('#orders-content').replaceChildren(...(orders.length ? orders.map(o => orderCard(o)) : [empty('Заказов в этом браузере пока нет.')]));
 }
 function renderSupport() {
-  const tickets = ticketIds.map(id => state.tickets.find(t => t.id === id)).filter(Boolean);
+  const contact = $('#support-contact'), email = state.settings?.supportEmail;
+  contact.hidden = !email;
+  if (email) { const link = node('a', '', email); link.href = 'mailto:' + email; contact.replaceChildren('Почта поддержки · ', link); }
+  const tickets = ticketIds.map(id => (preview ? ticketReceipts : state.tickets).find(t => t.id === id)).filter(Boolean);
   const cards = tickets.map(t => {
     const card = node('article', 'record');
     card.append(node('span', 'tag', statusNames[t.status]), node('h3', '', t.subject), node('p', '', t.message));
@@ -214,7 +244,7 @@ function openListing(l = null) {
   editing = l?.id || '';
   const form = $('#listing-form'); form.reset();
   $('#listing-title').textContent = l ? 'Редактировать объявление' : 'Новое объявление';
-  if (l) for (const key of ['title', 'game', 'category', 'price', 'stock', 'seller', 'description']) form.elements[key].value = l[key];
+  if (l) for (const key of ['title', 'game', 'category', 'price', 'stock', 'seller', 'description', 'image']) form.elements[key].value = l[key] ?? '';
   $('#listing-dialog').showModal();
 }
 function listingAdmin(l, moderate = false) {
@@ -238,6 +268,7 @@ function ticketCard(t) {
   const card = node('article', 'record');
   card.append(node('span', 'tag', statusNames[t.status]), node('h3', '', t.subject), node('p', '', t.message),
     node('p', 'muted', t.id + ' · ' + date(t.created)));
+  if (t.email) card.append(node('p', 'muted', 'Контакт · ' + t.email));
   if (t.reply) card.append(node('p', 'success', 'Ответ: ' + t.reply));
   else {
     const form = node('form', 'form-card'), input = node('textarea');
@@ -259,7 +290,8 @@ function renderAdmin() {
     const el = node('div', 'stat'); el.append(node('strong', '', String(n)), node('span', '', label)); return el;
   }));
   const ownerItems = ownerTab === 'listings' ? state.listings.map(l => listingAdmin(l))
-    : ownerTab === 'orders' ? state.orders.map(o => orderCard(o, true)) : state.tickets.map(ticketCard);
+    : ownerTab === 'orders' ? state.orders.map(o => orderCard(o, true))
+    : ownerTab === 'settings' ? [settingsForm()] : state.tickets.map(ticketCard);
   $('#owner-content').replaceChildren(...(ownerItems.length ? ownerItems : [empty('Записей пока нет.')]));
   const modItems = modTab === 'pending' ? state.listings.filter(l => l.status === 'pending').map(l => listingAdmin(l, true))
     : state.tickets.map(ticketCard);
@@ -268,9 +300,27 @@ function renderAdmin() {
     $(selector).querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   }
 }
+function settingsForm() {
+  const form = node('form', 'form-card');
+  const settings = state.settings || { currency: 'RUB', commission: 0 };
+  const currency = node('p', 'muted', 'Валюта каталога · RUB (₽)');
+  const commission = node('input'); commission.type = 'number'; commission.min = '0'; commission.max = '100';
+  commission.step = '0.01'; commission.required = true; commission.value = settings.commission ?? 0;
+  const email = node('input'); email.type = 'email'; email.value = settings.supportEmail || '';
+  const a = node('label', '', 'Комиссия, %'); a.append(commission);
+  const b = node('label', '', 'Почта поддержки'); b.append(email);
+  const submit = node('button', 'primary', 'Сохранить');
+  form.append(currency, a, b, submit);
+  form.onsubmit = guarded(async e => {
+    e.preventDefault();
+    await mutate({ type: 'settings.update', commission: commission.value, supportEmail: email.value });
+    renderAdmin(); toast('Настройки сохранены');
+  });
+  return form;
+}
 function route() {
   const key = location.hash.slice(1) || 'shop';
-  const routes = preview ? ['shop', 'games', 'cart', 'account'] : ['shop', 'games', 'cart', 'account', 'orders', 'owner', 'moderation', 'support'];
+  const routes = preview ? ['shop', 'games', 'cart', 'account', 'orders', 'support', 'rules'] : ['shop', 'games', 'cart', 'account', 'orders', 'owner', 'moderation', 'support', 'rules'];
   const name = routes.includes(key) ? key : 'shop';
   document.querySelectorAll('.view').forEach(el => el.hidden = el.id !== name + '-view');
   document.querySelector('.manage-menu').open = false;
@@ -305,7 +355,7 @@ $('#listing-form').onsubmit = guarded(async e => {
 $('#ticket-form').onsubmit = guarded(async e => {
   e.preventDefault(); const form = e.currentTarget, fields = Object.fromEntries(new FormData(form));
   const ticket = await mutate({ ...fields, type: 'ticket.create' });
-  ticketIds.unshift(ticket.id); remember(); form.reset(); renderSupport(); toast('Обращение отправлено');
+  ticketIds.unshift(ticket.id); ticketReceipts.unshift(ticket); remember(); form.reset(); renderSupport(); toast('Обращение отправлено');
 });
 $('#owner-tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { ownerTab = b.dataset.tab; renderAdmin(); } };
 $('#moderation-tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { modTab = b.dataset.tab; renderAdmin(); } };
@@ -320,10 +370,9 @@ async function start() {
   try {
     if (preview) {
       $('#connection').hidden = false;
-      $('#connection').textContent = 'Витрина для просмотра. Объявления и корзина доступны, оформление заказов пока отключено.';
+      $('#connection').textContent = 'Каталог загружается из облачной базы.';
       $('.manage-menu').hidden = true;
       $('#new-listing').hidden = true;
-      document.querySelectorAll('a[href="#support"]').forEach(a => a.hidden = true);
     }
     await refresh();
     covers = await fetch('/covers.json').then(r => r.json());
