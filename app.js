@@ -15,7 +15,7 @@ const money = n => new Intl.NumberFormat('ru-RU', { style: 'currency', currency:
 const date = value => new Date(value).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' });
 const statusNames = { published: 'Опубликовано', pending: 'На проверке', rejected: 'Отклонено', hidden: 'Скрыто',
   new: 'Новый', processing: 'В работе', completed: 'Завершён', cancelled: 'Отменён', open: 'Открыто', closed: 'Закрыто' };
-let state = { games: [], categories: [], listings: [], orders: [], tickets: [] }, covers = {};
+let state = { games: [], categories: [], listings: [], orders: [], tickets: [] };
 let cart = [], orderIds = [], ticketIds = [], page = 0, gamePage = 0, ownerTab = 'listings', modTab = 'pending', editing = '';
 let receipts = [];
 let ticketReceipts = [];
@@ -51,8 +51,9 @@ async function refresh() {
   if (!response.ok) throw new Error('Сервер недоступен.');
   state = await response.json();
   if (preview && state.database) {
-    $('#connection').textContent = 'Каталог подключён к облачной базе. Оплата пока недоступна.';
+    $('#connection').hidden = true;
   } else if (preview) {
+    $('#connection').hidden = false;
     $('#connection').textContent = 'Облачная база недоступна. Показана сохранённая витрина.';
   }
   if (!preview) $('#connection').hidden = true;
@@ -74,11 +75,28 @@ function game(id) { return state.games.find(g => g.id === Number(id)); }
 function listing(id) { return state.listings.find(l => l.id === id); }
 function cover(g) {
   const box = node('div', 'cover');
-  const src = g && (g.image ? '/' + g.image : covers[g.name]);
+  box.style.setProperty('--cover-hue', String(((g?.id || 0) * 43 + 245) % 360));
+  box.append(node('span', 'cover-initial', (g?.name || 'И')[0].toUpperCase()));
+  const src = g?.image ? '/' + g.image : '';
   if (src) {
-    const image = node('img'); image.src = src; image.alt = ''; image.loading = 'lazy'; box.append(image);
+    const image = node('img'); image.alt = ''; image.loading = 'lazy';
+    image.onload = () => box.classList.add('has-art');
+    image.onerror = () => { image.remove(); box.classList.remove('has-art'); };
+    image.src = src; box.append(image);
   }
-  box.append(node('span', '', g?.name || 'Игра')); return box;
+  box.append(node('span', 'cover-name', g?.name || 'Игра')); return box;
+}
+function listingCover(l) {
+  const box = cover(game(l.game));
+  if (l.image) {
+    box.querySelector('img')?.remove();
+    box.classList.remove('has-art');
+    const image = node('img'); image.alt = ''; image.loading = 'lazy';
+    image.onload = () => box.classList.add('has-art');
+    image.onerror = () => { image.remove(); box.classList.remove('has-art'); };
+    image.src = l.image; box.append(image);
+  }
+  return box;
 }
 function empty(message) { return node('div', 'empty muted', message); }
 function option(select, value, label) { select.add(new Option(label, value)); }
@@ -108,12 +126,7 @@ function addToCart(id) {
 function product(l) {
   const card = node('article', 'product');
   const g = game(l.game);
-  const artwork = cover(g); artwork.classList.add('product-cover');
-  if (l.image) {
-    let img = artwork.querySelector('img');
-    if (!img) { img = node('img'); img.alt = ''; artwork.prepend(img); }
-    img.src = l.image;
-  }
+  const artwork = listingCover(l); artwork.classList.add('product-cover');
   artwork.style.setProperty('--cover-hue', String((l.game * 43 + 245) % 360));
   const availability = node('span', 'availability', l.stock ? 'В наличии' : 'Нет в наличии');
   if (!l.stock) availability.classList.add('sold-out');
@@ -134,7 +147,7 @@ function product(l) {
   body.append(bottom); card.append(body); return card;
 }
 function detail(l) {
-  const box = $('#product-detail'); box.replaceChildren(cover(game(l.game)), node('h2', '', l.title),
+  const box = $('#product-detail'); box.replaceChildren(listingCover(l), node('h2', '', l.title),
     node('p', 'muted', l.category + ' · ' + l.seller), node('p', '', l.description), node('p', 'price', money(l.price)));
   const add = button('В корзину', () => { addToCart(l.id); $('#product-dialog').close(); }, 'primary');
   add.disabled = !l.stock; box.append(add); $('#product-dialog').showModal();
@@ -375,7 +388,6 @@ async function start() {
       $('#new-listing').hidden = true;
     }
     await refresh();
-    covers = await fetch('/covers.json').then(r => r.json());
     fillOptions(); updateCartCount(); route();
   } catch {
     $('#connection').hidden = false;

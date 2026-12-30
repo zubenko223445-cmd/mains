@@ -90,3 +90,24 @@ dialog::backdrop{background:#090a15b8;backdrop-filter:blur(4px)}dialog .form-car
 @media(min-width:1100px){.product-body{padding:18px}}
 @media(max-width:800px){#product-grid{gap:12px}.product-body{padding:14px}}
 @media(max-width:480px){#product-grid{gap:10px}.product-body{padding:11px;gap:8px}.product-body h3{font-size:16px}.product-cover{min-height:94px;padding:9px;aspect-ratio:1.55}.product-cover>span:first-of-type{font-size:14px}.availability{top:6px;right:6px;font-size:9px;padding:3px 6px}.product-bottom{gap:8px}.category-chip{font-size:12px;padding:7px 10px}.seller-info{font-size:12px}}
+
+/* Artwork and editorial pages */
+.brand-mark svg{width:27px;height:27px}
+.cover{background:radial-gradient(ellipse at 85% 15%,hsl(var(--cover-hue,260) 65% 44%),transparent 55%),linear-gradient(135deg,hsl(var(--cover-hue,260) 46% 24%),#171728)}
+.cover .cover-initial{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(44px,7vw,94px);font-weight:850;line-height:1;color:#ffffff30;text-shadow:none}
+.cover.has-art .cover-initial{display:none}
+.cover img{object-position:center center}
+.cover .cover-name{font-size:17px;line-height:1.2;letter-spacing:-.025em}
+.cover:after{pointer-events:none}
+.product-cover .cover-name{max-width:85%;font-size:17px}
+#product-detail>.cover{border-radius:14px;margin-bottom:16px}
+.rules-card{max-width:800px;gap:0;padding:clamp(20px,4vw,36px);line-height:1.65}
+.rules-card h2{font-size:23px;margin:23px 0 8px;letter-spacing:-.025em}
+.rules-card p{margin-bottom:8px}
+.rules-card .muted{margin:0 0 16px;color:var(--accent2)}
+.rules-link{display:inline-block;margin-top:20px;color:var(--accent2);font-weight:700}
+footer{gap:12px;flex-wrap:wrap}
+footer .actions{margin-top:0}
+footer a:hover,.rules-link:hover{text-decoration:underline}
+@media(max-width:480px){.product-cover .cover-name{font-size:14px}.cover .cover-name{font-size:14px}}
+@media(max-width:360px){.product-grid,.game-grid{grid-template-columns:1fr}.product-bottom{flex-direction:row;align-items:center}.product-bottom button{width:auto}.nav nav{gap:0}.nav nav a{padding:6px;font-size:13px}}
