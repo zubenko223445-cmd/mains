@@ -401,6 +401,74 @@ $('#copy-site').onclick = guarded(async () => {
   await navigator.clipboard.writeText(siteUrl);
   toast('Ссылка скопирована');
 });
+fetch('/brand/social.json').then(r => r.json()).then(({ discordUrl }) => {
+  if (!discordUrl) return;
+  const url = new URL(discordUrl);
+  if (url.protocol !== 'https:' || !['discord.gg', 'discord.com', 'www.discord.com'].includes(url.hostname)) return;
+  const link = $('#discord-link');
+  link.href = url.href;
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.removeAttribute('aria-disabled');
+  link.removeAttribute('tabindex');
+  link.setAttribute('aria-label', 'Наш Discord');
+  link.title = 'Наш Discord';
+}).catch(() => {});
+const formats = {
+  tiktok: {
+    title: 'TikTok', size: '1080 × 1920 · 9:16',
+    description: 'Вертикальная плашка для короткого ролика.',
+    script: 'Ищешь игровые предметы или ключи? Загляни в каталог ЛутМаркет.',
+    guide: 'Добавьте PNG поверх видео в редакторе. Плашка расположена в нижней левой части. Проверьте, что она не перекрывает подписи и кнопки TikTok.'
+  },
+  youtube: {
+    title: 'YouTube', size: '1920 × 1080 · 16:9',
+    description: 'Горизонтальная плашка для упоминания бренда в ролике.',
+    script: 'Знакомьтесь, ЛутМаркет — площадка игровых предложений. Ссылку на каталог можно добавить в описание ролика.',
+    guide: 'Добавьте PNG на отдельную дорожку поверх видео и задайте длительность показа. Для анимированного появления можно использовать URL оверлея в браузерном источнике редактора.'
+  },
+  twitch: {
+    title: 'Twitch', size: '1920 × 1080 · 16:9',
+    description: 'Прозрачный оверлей для трансляции с логотипом и акцентами по краям.',
+    script: 'Друзья, загляните в ЛутМаркет. Ссылку на каталог я оставлю под стримом.',
+    guide: 'В OBS добавьте источник «Браузер», вставьте URL и задайте размер 1920 × 1080. Можно также использовать PNG как источник изображения.'
+  }
+};
+let selectedFormat = 'tiktok';
+function selectFormat(format) {
+  if (!formats[format]) return;
+  selectedFormat = format;
+  const item = formats[format];
+  document.querySelectorAll('[data-format]').forEach(el => {
+    if (el.matches('button')) el.setAttribute('aria-pressed', String(el.dataset.format === format));
+  });
+  $('#overlay-preview').dataset.format = format;
+  $('#overlay-frame').src = '/brand/overlay.html?format=' + format + '&preview=1';
+  $('#format-size').textContent = item.size;
+  $('#format-title').textContent = item.title;
+  $('#format-description').textContent = item.description;
+  $('#format-guide').textContent = item.guide;
+  $('#format-script').textContent = item.script;
+  $('#download-png').href = '/brand/overlays/' + format + '.png';
+  $('#download-svg').href = '/brand/overlays/' + format + '.svg';
+  $('#copy-overlay').textContent = format === 'twitch' ? 'Скопировать URL для OBS' : 'Скопировать URL анимации';
+  $('#replay-overlay').hidden = format === 'twitch';
+}
+document.querySelectorAll('.partner-tabs [data-format]').forEach(button => {
+  button.onclick = () => selectFormat(button.dataset.format);
+});
+selectFormat('tiktok');
+$('#copy-overlay').onclick = guarded(async () => {
+  await navigator.clipboard.writeText(location.origin + '/brand/overlay.html?format=' + selectedFormat);
+  toast('URL оверлея скопирован');
+});
+$('#replay-overlay').onclick = () => {
+  $('#overlay-frame').src = '/brand/overlay.html?format=' + selectedFormat + '&play=' + Date.now();
+};
+$('#copy-script').onclick = guarded(async () => {
+  await navigator.clipboard.writeText(formats[selectedFormat].script);
+  toast('Текст скопирован');
+});
 $('#listing-close').onclick = () => $('#listing-dialog').close();
 document.querySelectorAll('[data-account-action]').forEach(b => {
   b.onclick = () => {

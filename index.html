@@ -51,13 +51,45 @@
       <div class="pager"><button id="prev">← Назад</button><span id="page-label"></span><button id="next">Далее →</button></div>
     </section>
     <section id="advertising-view" class="view" hidden>
-      <div class="section-head"><div><span class="kicker">ПАРТНЁРАМ</span><h1>Реклама на ЛутМаркет</h1></div></div>
-      <img class="advert-creative" src="/brand/advertising-banner.svg" alt="Баннер ЛутМаркет для рекламодателей">
-      <div class="form-card">
-        <p>Хотите представить игру, сервис или своё предложение посетителям площадки? Напишите нам о проекте и желаемом формате размещения.</p>
-        <a class="primary advert-action" id="advert-contact" href="#support">Обсудить размещение →</a>
-        <h2>Материалы бренда</h2>
-        <div class="actions"><a class="download-link" href="/brand/logo.svg" download>Скачать логотип SVG</a><a class="download-link" href="/brand/advertising-banner.svg" download>Скачать баннер SVG</a></div>
+      <div class="partner-hero">
+        <div><span class="eyebrow">ЛУТМАРКЕТ · ПАРТНЁРАМ</span><h1>Реклама на ЛутМаркет</h1>
+          <p>Материалы для рекламных размещений, роликов и стримов в едином стиле.</p>
+          <a class="primary advert-action" id="advert-contact" href="#support">Обсудить размещение →</a>
+        </div>
+        <img src="/brand/hero-art.svg" alt="">
+      </div>
+      <div class="section-head partner-heading" id="partner-materials"><div><span class="kicker">КРЕАТИВЫ</span><h2>Материалы для контента</h2></div></div>
+      <div class="partner-tabs" role="group" aria-label="Формат интеграции">
+        <button type="button" data-format="tiktok" aria-pressed="true"><strong>TikTok</strong><span>Вертикальный ролик</span></button>
+        <button type="button" data-format="youtube" aria-pressed="false"><strong>YouTube</strong><span>Горизонтальный ролик</span></button>
+        <button type="button" data-format="twitch" aria-pressed="false"><strong>Twitch</strong><span>Оверлей для стрима</span></button>
+      </div>
+      <div class="partner-workspace">
+        <div class="overlay-preview" data-format="tiktok" id="overlay-preview">
+          <div class="preview-stage"><iframe id="overlay-frame" title="Предпросмотр брендированного оверлея" src="/brand/overlay.html?format=tiktok&amp;preview=1"></iframe></div>
+        </div>
+        <div class="partner-details">
+          <span class="kicker" id="format-size">1080 × 1920</span><h2 id="format-title">TikTok</h2>
+          <p id="format-description">Вертикальная плашка с логотипом для монтажа коротких роликов.</p>
+          <div class="partner-downloads">
+            <a class="primary advert-action" id="download-png" href="/brand/overlays/tiktok.png" download>Скачать PNG</a>
+            <a class="download-link" id="download-svg" href="/brand/overlays/tiktok.svg" download>SVG</a>
+          </div>
+          <div class="partner-downloads">
+            <button type="button" class="download-link" id="copy-overlay">Скопировать URL анимации</button>
+            <button type="button" class="download-link" id="replay-overlay">Повторить просмотр</button>
+          </div>
+          <p class="muted" id="format-guide"></p>
+          <div class="partner-script">
+            <span class="kicker">ТЕКСТ ДЛЯ АВТОРА</span>
+            <p id="format-script"></p>
+            <button type="button" class="download-link" id="copy-script">Скопировать текст</button>
+          </div>
+        </div>
+      </div>
+      <div class="partner-assets">
+        <div><span class="kicker">БРЕНД</span><h2>Логотип и баннер</h2></div>
+        <div class="partner-downloads"><a class="download-link" href="/brand/logo.svg" download>Логотип SVG</a><a class="download-link" href="/brand/advertising-banner.svg" download>Баннер SVG</a></div>
       </div>
     </section>
     <section id="games-view" class="view" hidden>
@@ -170,6 +202,7 @@
       <div class="footer-share" aria-label="Поделиться сайтом">
         <a id="share-telegram" href="https://t.me/share/url" target="_blank" rel="noopener" aria-label="Поделиться в Telegram" title="Поделиться в Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 4-3.5 16-6.1-4.6-3 2.9.5-5.5L19 6.6 6.2 12 2 10.5Z" fill="currentColor"/></svg></a>
         <a id="share-vk" href="https://vk.com/share.php" target="_blank" rel="noopener" aria-label="Поделиться во ВКонтакте" title="Поделиться во ВКонтакте"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h4c.3 4 2 6 3.2 6.8V6h3.7v4c1.5-.2 3-2 3.5-4H20c-.5 2.7-2.4 4.8-3.8 5.7 1.5.8 3.6 2.7 4.5 5.3h-4c-.7-1.7-2.2-3.3-3.8-3.5V17h-.5C6 17 2.7 13.2 2 6Z" fill="currentColor"/></svg></a>
+        <a id="discord-link" aria-disabled="true" tabindex="-1" aria-label="Discord — ссылка пока не добавлена" title="Discord — скоро"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.7 5.5a18 18 0 0 0-4.5-1.4l-.6 1.2a16.5 16.5 0 0 0-5.2 0l-.6-1.2a18 18 0 0 0-4.5 1.4C1.5 9.8.7 14 1.1 18.2a18 18 0 0 0 5.5 2.7l1.1-1.8-1.7-.8.4-.3c3.6 1.7 7.7 1.7 11.2 0l.5.3-1.7.8 1.1 1.8a18 18 0 0 0 5.5-2.7c.5-4.8-.8-9-3.3-12.7ZM8.7 15.5c-1 0-1.8-1-1.8-2.2s.8-2.2 1.8-2.2 1.8 1 1.8 2.2-.8 2.2-1.8 2.2Zm6.6 0c-1 0-1.8-1-1.8-2.2s.8-2.2 1.8-2.2 1.8 1 1.8 2.2-.8 2.2-1.8 2.2Z"/></svg></a>
         <button id="copy-site" type="button" aria-label="Скопировать ссылку на сайт" title="Скопировать ссылку"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 14 14 10m-6 6-1 1a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m2 1 1-1a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0" transform="translate(1 0)"/></svg></button>
       </div>
     </div>
