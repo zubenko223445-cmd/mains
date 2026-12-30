@@ -1,3 +1,4 @@
+import { exportCampaignVideo } from './brand/export-video.js';
 import { preview } from './deployment.js';
 
 const $ = s => document.querySelector(s);
@@ -418,23 +419,32 @@ const formats = {
   tiktok: {
     title: 'TikTok', size: '1080 × 1920 · 9:16',
     description: 'Вертикальная плашка для короткого ролика.',
-    script: 'Ищешь игровые предметы или ключи? Загляни в каталог ЛутМаркет.',
-    guide: 'Добавьте PNG поверх видео в редакторе. Плашка расположена в нижней левой части. Проверьте, что она не перекрывает подписи и кнопки TikTok.'
+    script: 'Ищешь игровые предметы или ключи? Загляни в каталог Квестли.',
+    guide: 'Добавьте SVG поверх видео в редакторе. Плашка расположена в нижней левой части. Проверьте, что она не перекрывает подписи и кнопки TikTok.'
   },
   youtube: {
     title: 'YouTube', size: '1920 × 1080 · 16:9',
     description: 'Горизонтальная плашка для упоминания бренда в ролике.',
-    script: 'Знакомьтесь, ЛутМаркет — площадка игровых предложений. Ссылку на каталог можно добавить в описание ролика.',
-    guide: 'Добавьте PNG на отдельную дорожку поверх видео и задайте длительность показа. Для анимированного появления можно использовать URL оверлея в браузерном источнике редактора.'
+    script: 'Знакомьтесь, Квестли — площадка игровых предложений. Ссылку на каталог можно добавить в описание ролика.',
+    guide: 'Добавьте SVG на отдельную дорожку поверх видео и задайте длительность показа. Для анимированного появления можно использовать URL оверлея в браузерном источнике редактора.'
   },
   twitch: {
     title: 'Twitch', size: '1920 × 1080 · 16:9',
     description: 'Прозрачный оверлей для трансляции с логотипом и акцентами по краям.',
-    script: 'Друзья, загляните в ЛутМаркет. Ссылку на каталог я оставлю под стримом.',
-    guide: 'В OBS добавьте источник «Браузер», вставьте URL и задайте размер 1920 × 1080. Можно также использовать PNG как источник изображения.'
+    script: 'Друзья, загляните в Квестли. Ссылку на каталог я оставлю под стримом.',
+    guide: 'В OBS добавьте источник «Браузер», вставьте URL и задайте размер 1920 × 1080. Анимация будет работать в браузерном источнике.'
   }
 };
 let selectedFormat = 'tiktok';
+let selectedScene = 'overlay';
+function updateScene() {
+  const suffix = selectedScene === 'intro' ? 'intro' : 'animated';
+  $('#download-svg').href = '/brand/campaign/' + selectedFormat + '-' + suffix + '.svg';
+  $('#overlay-frame').src = '/brand/overlay.html?format=' + selectedFormat + '&scene=' + selectedScene + '&preview=1';
+  document.querySelectorAll('[data-scene]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.scene === selectedScene)));
+  $('#replay-overlay').hidden = selectedFormat === 'twitch' && selectedScene === 'overlay';
+}
+document.querySelectorAll('[data-scene]').forEach(b => { b.onclick = () => { selectedScene = b.dataset.scene; updateScene(); }; });
 function selectFormat(format) {
   if (!formats[format]) return;
   selectedFormat = format;
@@ -449,20 +459,20 @@ function selectFormat(format) {
   $('#format-description').textContent = item.description;
   $('#format-guide').textContent = item.guide;
   $('#format-script').textContent = item.script;
-  $('#download-svg').href = '/brand/campaign/' + format + '-overlay.svg';
+  updateScene();
   $('#copy-overlay').textContent = format === 'twitch' ? 'Скопировать URL для OBS' : 'Скопировать URL анимации';
-  $('#replay-overlay').hidden = format === 'twitch';
+
 }
 document.querySelectorAll('.partner-tabs [data-format]').forEach(button => {
   button.onclick = () => selectFormat(button.dataset.format);
 });
 selectFormat('tiktok');
 $('#copy-overlay').onclick = guarded(async () => {
-  await navigator.clipboard.writeText(location.origin + '/brand/overlay.html?format=' + selectedFormat);
+  await navigator.clipboard.writeText(location.origin + '/brand/overlay.html?format=' + selectedFormat + '&scene=' + selectedScene);
   toast('URL оверлея скопирован');
 });
 $('#replay-overlay').onclick = () => {
-  $('#overlay-frame').src = '/brand/overlay.html?format=' + selectedFormat + '&play=' + Date.now();
+  $('#overlay-frame').src = '/brand/overlay.html?format=' + selectedFormat + '&scene=' + selectedScene + '&play=' + Date.now();
 };
 $('#copy-script').onclick = guarded(async () => {
   await navigator.clipboard.writeText(formats[selectedFormat].script);
@@ -510,3 +520,13 @@ async function start() {
   }
 }
 start();
+
+$('#export-video').onclick = guarded(async () => {
+  const button = $('#export-video');
+  const format = selectedFormat;
+  button.disabled = true;
+  try {
+    await exportCampaignVideo(format, progress => { button.textContent = 'Экспорт ' + progress + '%'; }, selectedScene);
+    toast('Видео подготовлено');
+  } finally { button.disabled = false; button.textContent = 'Экспорт WebM'; }
+});

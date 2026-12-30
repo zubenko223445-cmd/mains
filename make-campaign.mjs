@@ -6,7 +6,7 @@ await mkdir(dir, { recursive: true });
 const themes = [
   { id: 'violet', title: 'Игровой маркетплейс', line: 'Находи предложения по любимым играм', light: '#c3adff', mid: '#7955ff', dark: '#25144f' },
   { id: 'cyan', title: 'Игровые товары', line: 'Предметы, ключи и услуги в одном каталоге', light: '#8df5ee', mid: '#18a7c4', dark: '#103949' },
-  { id: 'rose', title: 'Продавай на ЛутМаркет', line: 'Размещай свои предложения на площадке', light: '#ffbbde', mid: '#d34c9b', dark: '#481d43' }
+  { id: 'rose', title: 'Продавай на Квестли', line: 'Размещай свои предложения на площадке', light: '#ffbbde', mid: '#d34c9b', dark: '#481d43' }
 ];
 const defs = t => `<defs>
   <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#111322"/><stop offset=".56" stop-color="${t.dark}"/><stop offset="1" stop-color="${t.mid}"/></linearGradient>
@@ -22,7 +22,7 @@ const cube = `<g stroke-linejoin="round">
   <path d="M55 70 120 32 185 70 120 108Z" fill="#f4efff" fill-opacity=".9"/>
   <path d="M16 111 104 162 M16 125 104 176 M136 250 224 199" fill="none" stroke="#eee7ff" stroke-opacity=".24" stroke-width="2"/>
 </g>`;
-const mark = `<g><rect width="72" height="72" rx="21" fill="url(#top)"/><g transform="translate(15 10) scale(.175)">${cube}</g></g>`;
+const mark = `<g><rect width="72" height="72" rx="21" fill="url(#top)"/><path d="M18 15H30V31L48 15H60L39 36 61 57H46L30 41V57H18Z" fill="#fff"/><path d="M18 15H23V57H18Z" fill="#ded3ff" opacity=".6"/></g>`;
 const font = 'font-family="Segoe UI,Arial,sans-serif"';
 const svg = (w,h,t,body) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${defs(t)}${body}</svg>`;
 for (const t of themes) {
@@ -37,8 +37,8 @@ for (const t of themes) {
     <g transform="translate(1040 190) scale(1.65)">${cube}</g>
     <g fill="${t.light}"><path d="M1450 130l5 16 16 5-16 5-5 16-5-16-16-5 16-5Z"/><circle cx="980" cy="310" r="5"/><circle cx="1490" cy="650" r="6"/></g>
     <g transform="translate(90 85)">${mark}</g>
-    <g ${font} fill="#fff"><text x="180" y="135" font-size="40" font-weight="700">ЛутМаркет</text>
-      <text x="90" y="300" font-size="23" letter-spacing="5" fill="${t.light}" font-weight="700">ЛУТМАРКЕТ</text>
+    <g ${font} fill="#fff"><text x="180" y="135" font-size="40" font-weight="700">Квестли</text>
+      <text x="90" y="300" font-size="23" letter-spacing="5" fill="${t.light}" font-weight="700">КВЕСТЛИ</text>
       <text x="86" y="410" font-size="68" font-weight="800">${t.title}</text>
       <text x="90" y="478" font-size="29" fill="#e4def6">${t.line}</text>
       <rect x="90" y="540" width="300" height="66" rx="33" fill="${t.light}"/>
@@ -61,7 +61,7 @@ for (const [format,w,h,x,y,scale] of [
       <path d="M24 0H520L568 48V136H24Q0 136 0 112V24Q0 0 24 0Z" fill="url(#bg)" stroke="#ab94ff" stroke-width="2"/>
       <path d="M410 1H520L567 48V135H410Z" fill="url(#grid)"/>
       <g transform="translate(18 32)">${mark}</g>
-      <g ${font}><text x="108" y="61" fill="#fff" font-size="40" font-weight="800">ЛутМаркет</text>
+      <g ${font}><text x="108" y="61" fill="#fff" font-size="40" font-weight="800">Квестли</text>
       <text x="110" y="94" fill="#d4c8ff" font-size="21">Игровой маркетплейс</text></g>
       <g transform="translate(470 28) scale(.28)">${cube}</g>
       <path d="M22 126H350" stroke="url(#top)" stroke-width="3" stroke-linecap="round"/>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#141526">
   <link rel="icon" type="image/svg+xml" href="/brand/mark.svg">
-  <title>ЛутМаркет — игровой маркетплейс</title>
+  <title>Квестли — игровой маркетплейс</title>
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/design.css">
   <script type="module" src="/app.js"></script>
@@ -13,7 +13,7 @@
 <body>
   <header class="topbar">
     <div class="shell nav">
-      <a class="brand" href="#shop" aria-label="ЛутМаркет — на главную"><img class="brand-icon" src="/brand/mark.svg" alt=""> ЛутМаркет</a>
+      <a class="brand" href="#shop" aria-label="Квестли — на главную"><img class="brand-icon" src="/brand/mark.svg" alt=""> Квестли</a>
       <nav aria-label="Основное меню">
         <a href="#shop">Витрина</a><a href="#games">Игры</a><a href="#account">Кабинет</a><a href="#support">Поддержка</a><a class="partner-nav" href="#advertising">Рекламодателям</a>
       </nav>
@@ -52,7 +52,7 @@
     </section>
     <section id="advertising-view" class="view" hidden>
       <div class="partner-hero">
-        <div><span class="eyebrow">ЛУТМАРКЕТ · ПАРТНЁРАМ</span><h1>Реклама на ЛутМаркет</h1>
+        <div><span class="eyebrow">КВЕСТЛИ · ПАРТНЁРАМ</span><h1>Реклама на Квестли</h1>
           <p>Материалы для рекламных размещений, роликов и стримов в едином стиле.</p>
           <a class="primary advert-action" id="advert-contact" href="#support">Обсудить размещение →</a>
         </div>
@@ -64,7 +64,8 @@
         <button type="button" data-format="youtube" aria-pressed="false"><strong>YouTube</strong><span>Горизонтальный ролик</span></button>
         <button type="button" data-format="twitch" aria-pressed="false"><strong>Twitch</strong><span>Оверлей для стрима</span></button>
       </div>
-      <div class="partner-workspace">
+      <div class="scene-tabs" role="group" aria-label="Тип материала"><button type="button" data-scene="overlay" aria-pressed="true">Оверлей</button><button type="button" data-scene="intro" aria-pressed="false">Заставка</button></div>
+        <div class="partner-workspace">
         <div class="overlay-preview" data-format="tiktok" id="overlay-preview">
           <div class="preview-stage"><iframe id="overlay-frame" title="Предпросмотр брендированного оверлея" src="/brand/overlay.html?format=tiktok&amp;preview=1"></iframe></div>
         </div>
@@ -73,13 +74,15 @@
           <p id="format-description">Вертикальная плашка с логотипом для монтажа коротких роликов.</p>
           <div class="partner-downloads">
 
-            <a class="download-link" id="download-svg" href="/brand/campaign/tiktok-overlay.svg" download>Скачать оверлей SVG</a>
+            <a class="download-link" id="download-svg" href="/brand/campaign/tiktok-animated.svg" download>Скачать анимацию SVG</a>
           </div>
           <div class="partner-downloads">
             <button type="button" class="download-link" id="copy-overlay">Скопировать URL анимации</button>
-            <button type="button" class="download-link" id="replay-overlay">Повторить просмотр</button>
+            <button type="button" class="download-link" id="export-video">Экспорт WebM</button>
+              <button type="button" class="download-link" id="replay-overlay">Повторить просмотр</button>
           </div>
-          <p class="muted" id="format-guide"></p>
+          <p class="muted" id="export-note">WebM записывается в браузере за 8 секунд. Оверлей использует зелёный фон для хромакея, заставка имеет собственный фон.</p>
+            <p class="muted" id="format-guide"></p>
           <div class="partner-script">
             <span class="kicker">ТЕКСТ ДЛЯ АВТОРА</span>
             <p id="format-script"></p>
@@ -88,7 +91,7 @@
         </div>
       </div>
       <div class="campaign-heading"><span class="kicker">КРЕАТИВНАЯ СЕРИЯ</span><h2>Баннеры для размещения</h2><p class="muted">Готовые фирменные макеты 1600 × 900 для публикаций и презентаций.</p></div>
-        <div class="campaign-grid"><article class="campaign-card"><img src="/brand/campaign/violet-banner.svg" alt="Игровой маркетплейс"><div><strong>Игровой маркетплейс</strong><a class="download-link" href="/brand/campaign/violet-banner.svg" download>Скачать SVG</a></div></article><article class="campaign-card"><img src="/brand/campaign/cyan-banner.svg" alt="Игровые товары"><div><strong>Игровые товары</strong><a class="download-link" href="/brand/campaign/cyan-banner.svg" download>Скачать SVG</a></div></article><article class="campaign-card"><img src="/brand/campaign/rose-banner.svg" alt="Продавай на ЛутМаркет"><div><strong>Продавай на ЛутМаркет</strong><a class="download-link" href="/brand/campaign/rose-banner.svg" download>Скачать SVG</a></div></article></div>
+        <div class="campaign-grid"><article class="campaign-card"><img src="/brand/campaign/violet-banner.svg" alt="Игровой маркетплейс"><div><strong>Игровой маркетплейс</strong><a class="download-link" href="/brand/campaign/violet-banner.svg" download>Скачать SVG</a></div></article><article class="campaign-card"><img src="/brand/campaign/cyan-banner.svg" alt="Игровые товары"><div><strong>Игровые товары</strong><a class="download-link" href="/brand/campaign/cyan-banner.svg" download>Скачать SVG</a></div></article><article class="campaign-card"><img src="/brand/campaign/rose-banner.svg" alt="Продавай на Квестли"><div><strong>Продавай на Квестли</strong><a class="download-link" href="/brand/campaign/rose-banner.svg" download>Скачать SVG</a></div></article></div>
         <div class="partner-assets">
         <div><span class="kicker">БРЕНД</span><h2>Логотип и баннер</h2></div>
         <div class="partner-downloads"><a class="download-link" href="/brand/logo.svg" download>Логотип SVG</a><a class="download-link" href="/brand/advertising-banner.svg" download>Баннер SVG</a></div>
@@ -155,10 +158,10 @@
       </article>
     </section>
     <section id="rules-view" class="view" hidden>
-      <div class="section-head"><div><span class="kicker">ЛУТМАРКЕТ · ДОКУМЕНТЫ</span><h1>Правила площадки</h1></div></div>
+      <div class="section-head"><div><span class="kicker">КВЕСТЛИ · ДОКУМЕНТЫ</span><h1>Правила площадки</h1></div></div>
       <article class="form-card rules-card">
         <p class="muted">Редакция для согласования перед запуском продаж.</p>
-        <p>ЛутМаркет — витрина игровых товаров и услуг. Эти правила описывают порядок размещения предложений, оформления заказов и обращения за помощью.</p>
+        <p>Квестли — витрина игровых товаров и услуг. Эти правила описывают порядок размещения предложений, оформления заказов и обращения за помощью.</p>
         <h2>1. Размещение объявлений</h2>
         <p>Продавец указывает игру, состав предложения, цену в рублях, доступное количество, ограничения и способ выдачи. Описание и изображения должны соответствовать товару. После продажи или изменения условий обновите объявление.</p>
         <h2>2. Допустимые товары</h2>
@@ -197,7 +200,7 @@
   <div id="toast" role="status" hidden></div>
   <footer class="site-footer">
     <div class="shell footer-inner">
-      <div class="footer-brand"><img src="/brand/mark.svg" alt="" width="30" height="30"><span>© <span id="footer-year">2026</span> ЛутМаркет</span></div>
+      <div class="footer-brand"><img src="/brand/mark.svg" alt="" width="30" height="30"><span>© <span id="footer-year">2026</span> Квестли</span></div>
       <nav class="footer-links" aria-label="Информация">
         <a href="#privacy">Политика конфиденциальности</a><a href="#cookies">Политика cookie</a><a href="#rules">Правила</a><a href="#support">Контакты</a>
       </nav>

@@ -1,24 +1,2 @@
-html, body {
-  color-scheme: dark;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  overflow: hidden;
-  background: transparent;
-}
-#overlay {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: fill;
-}
-body.video #overlay { animation: reveal 11s ease both; }
-body.preview #overlay, body.twitch #overlay { animation: none; }
-@keyframes reveal {
-  0% { opacity: 0; transform: translateY(1%); }
-  8%, 88% { opacity: 1; transform: translateY(0); }
-  100% { opacity: 0; transform: translateY(0); }
-}
-@media (prefers-reduced-motion: reduce) {
-  body.video #overlay { animation: none; }
-}
+html, body { color-scheme: dark; width: 100%; height: 100%; margin: 0; overflow: hidden; background: transparent; }
+#overlay { display: block; width: 100%; height: 100%; object-fit: fill; }

@@ -9,14 +9,8 @@
       <path d="M24 6H520L568 54V142H24Q0 142 0 118V30Q0 6 24 6Z" fill="#0c091b" opacity=".5" transform="translate(0 6)"/>
       <path d="M24 0H520L568 48V136H24Q0 136 0 112V24Q0 0 24 0Z" fill="url(#bg)" stroke="#ab94ff" stroke-width="2"/>
       <path d="M410 1H520L567 48V135H410Z" fill="url(#grid)"/>
-      <g transform="translate(18 32)"><g><rect width="72" height="72" rx="21" fill="url(#top)"/><g transform="translate(15 10) scale(.175)"><g stroke-linejoin="round">
-  <path d="M0 70 120 0 240 70 120 140Z" fill="url(#top)" stroke="#e5dcff" stroke-opacity=".65" stroke-width="2"/>
-  <path d="M0 70 120 140 120 280 0 210Z" fill="url(#side)" stroke="#b9aaff" stroke-opacity=".6" stroke-width="2"/>
-  <path d="M120 140 240 70 240 210 120 280Z" fill="#23174e" stroke="#b9aaff" stroke-opacity=".6" stroke-width="2"/>
-  <path d="M55 70 120 32 185 70 120 108Z" fill="#f4efff" fill-opacity=".9"/>
-  <path d="M16 111 104 162 M16 125 104 176 M136 250 224 199" fill="none" stroke="#eee7ff" stroke-opacity=".24" stroke-width="2"/>
-</g></g></g></g>
-      <g font-family="Segoe UI,Arial,sans-serif"><text x="108" y="61" fill="#fff" font-size="40" font-weight="800">ЛутМаркет</text>
+      <g transform="translate(18 32)"><g><rect width="72" height="72" rx="21" fill="url(#top)"/><path d="M18 15H30V31L48 15H60L39 36 61 57H46L30 41V57H18Z" fill="#fff"/><path d="M18 15H23V57H18Z" fill="#ded3ff" opacity=".6"/></g></g>
+      <g font-family="Segoe UI,Arial,sans-serif"><text x="108" y="61" fill="#fff" font-size="40" font-weight="800">Квестли</text>
       <text x="110" y="94" fill="#d4c8ff" font-size="21">Игровой маркетплейс</text></g>
       <g transform="translate(470 28) scale(.28)"><g stroke-linejoin="round">
   <path d="M0 70 120 0 240 70 120 140Z" fill="url(#top)" stroke="#e5dcff" stroke-opacity=".65" stroke-width="2"/>

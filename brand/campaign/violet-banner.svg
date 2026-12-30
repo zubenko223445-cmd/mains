@@ -20,15 +20,9 @@
   <path d="M16 111 104 162 M16 125 104 176 M136 250 224 199" fill="none" stroke="#eee7ff" stroke-opacity=".24" stroke-width="2"/>
 </g></g>
     <g fill="#c3adff"><path d="M1450 130l5 16 16 5-16 5-5 16-5-16-16-5 16-5Z"/><circle cx="980" cy="310" r="5"/><circle cx="1490" cy="650" r="6"/></g>
-    <g transform="translate(90 85)"><g><rect width="72" height="72" rx="21" fill="url(#top)"/><g transform="translate(15 10) scale(.175)"><g stroke-linejoin="round">
-  <path d="M0 70 120 0 240 70 120 140Z" fill="url(#top)" stroke="#e5dcff" stroke-opacity=".65" stroke-width="2"/>
-  <path d="M0 70 120 140 120 280 0 210Z" fill="url(#side)" stroke="#b9aaff" stroke-opacity=".6" stroke-width="2"/>
-  <path d="M120 140 240 70 240 210 120 280Z" fill="#23174e" stroke="#b9aaff" stroke-opacity=".6" stroke-width="2"/>
-  <path d="M55 70 120 32 185 70 120 108Z" fill="#f4efff" fill-opacity=".9"/>
-  <path d="M16 111 104 162 M16 125 104 176 M136 250 224 199" fill="none" stroke="#eee7ff" stroke-opacity=".24" stroke-width="2"/>
-</g></g></g></g>
-    <g font-family="Segoe UI,Arial,sans-serif" fill="#fff"><text x="180" y="135" font-size="40" font-weight="700">ЛутМаркет</text>
-      <text x="90" y="300" font-size="23" letter-spacing="5" fill="#c3adff" font-weight="700">ЛУТМАРКЕТ</text>
+    <g transform="translate(90 85)"><g><rect width="72" height="72" rx="21" fill="url(#top)"/><path d="M18 15H30V31L48 15H60L39 36 61 57H46L30 41V57H18Z" fill="#fff"/><path d="M18 15H23V57H18Z" fill="#ded3ff" opacity=".6"/></g></g>
+    <g font-family="Segoe UI,Arial,sans-serif" fill="#fff"><text x="180" y="135" font-size="40" font-weight="700">Квестли</text>
+      <text x="90" y="300" font-size="23" letter-spacing="5" fill="#c3adff" font-weight="700">КВЕСТЛИ</text>
       <text x="86" y="410" font-size="68" font-weight="800">Игровой маркетплейс</text>
       <text x="90" y="478" font-size="29" fill="#e4def6">Находи предложения по любимым играм</text>
       <rect x="90" y="540" width="300" height="66" rx="33" fill="#c3adff"/>

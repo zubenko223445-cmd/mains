@@ -2,7 +2,7 @@
 Add-Type -AssemblyName System.Drawing
 $output = Join-Path $PSScriptRoot 'brand/overlays'
 [IO.Directory]::CreateDirectory($output) | Out-Null
-$brand = 'ЛутМаркет'
+$brand = 'Квестли'
 $subtitle = 'Игровой маркетплейс'
 $layouts = @(
   @{ name='tiktok'; w=1080; h=1920; x=64; y=1410; badge=760 },
