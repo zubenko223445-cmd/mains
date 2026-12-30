@@ -148,7 +148,17 @@ footer{background:var(--card)}
 #dc .social-buttons{display:grid;gap:8px}
 #dc .social-buttons button{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;font-weight:600;border-radius:12px}
 #dc .social-buttons svg{width:22px;height:22px;flex:none}
-</style><style>header [data-act=login],header [data-act=reg]{display:none}.listing-description{white-space:pre-wrap;overflow-wrap:anywhere}.local-note{color:var(--mute)}#local-profile-open,#local-deals-open{font-weight:600}.local-banner{border:1px solid var(--line);border-radius:12px;padding:10px 14px;color:var(--mute);font-size:13px}</style></head><body>
+</style><style>header [data-act=login],header [data-act=reg]{display:none}.listing-description{white-space:pre-wrap;overflow-wrap:anywhere}.local-note{color:var(--mute)}#local-profile-open,#local-deals-open{font-weight:600}.local-banner{border:1px solid var(--line);border-radius:12px;padding:10px 14px;color:var(--mute);font-size:13px}</style><style id="storefront-finish">
+#dlg .product-cover,#offers .product-cover{position:relative;isolation:isolate;overflow:hidden;min-height:140px;height:clamp(140px,15vw,210px);align-items:end;background:linear-gradient(140deg,hsl(var(--h) 60% 24%),hsl(calc(var(--h) + 45) 65% 42%))}
+#dlg .product-cover{height:180px;border-radius:12px;margin-bottom:16px}
+#dlg .product-cover img,#offers .product-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+#dlg .product-cover:after,#offers .product-cover:after{z-index:-1;background:linear-gradient(0deg,#101326d9,transparent 80%)}
+#dlg .product-cover span,#offers .product-cover span{position:relative;color:white;font:700 16px/1.3 Onest,system-ui,sans-serif;text-shadow:0 1px 5px #0008}
+#offers .acts .quick-add{flex:0 0 44px;padding:6px;font-size:22px;line-height:1}
+#offers .acts button[data-fav]{flex:0 0 44px;padding:6px;font-size:20px}
+#offers .offer-type{display:inline-block;border-radius:20px;background:color-mix(in srgb,var(--acc) 12%,var(--card));color:var(--acc);padding:3px 9px;margin-bottom:7px;font-size:12px;font-weight:700}
+@media(max-width:640px){#offers .product-cover{height:140px}}
+</style></head><body>
 <header><div class="wrap">
 <a class="logo" href="#home">▣ Лотбокс</a>
 <a href="#home" data-go="catalog" data-t="cat">Каталог</a><a href="#home" data-info="support" data-t="sup">Поддержка</a>
@@ -229,7 +239,11 @@ function socialButtons(){
  };
  return '<div class="social-divider"><span>или</span></div><div class="social-buttons">'+Object.keys(icons).map(n=>'<button type="button" data-social="'+n+'">'+icons[n]+'<span>Войти через '+n+'</span></button>').join('')+'</div><p id="social-status" class="mute" role="status"></p>';
 }
-const row=o=>`<div class="offer">${art(o.g,G[o.g])}<div><span class="offer-type">${C[o.c]}</span><b>${esc(o.n)}</b><small>${o.pl} · ${o.r}</small><small><span class="seller-line">${o.s[3]?'<i class="on"></i>':''}${esc(o.s[0])}</span><span class="rating">★ ${o.s[1]}</span><span class="review-count"> · ${o.s[4]} отзывов</span><span class="availability"> · ${o.s[3]?'онлайн':'не в сети'}</span></small></div><div class="price">${money(o.p)}</div><div class="acts"><button data-fav="${o.id}" aria-label="В избранное" aria-pressed="${fav.has(o.id)}">${fav.has(o.id)?'♥':'♡'}</button><button class="pri" data-view="${o.id}">Посмотреть</button></div></div>`;
+function productCover(o){
+ const name=G[o.g]||'',src=coverMap[name];
+ return `<div class="art product-cover" style="--h:${o.g*37+200}">${src?`<img src="${src}" alt="" loading="lazy" decoding="async">`:''}<span>${esc(name)}</span></div>`;
+}
+const row=o=>`<div class="offer">${productCover(o)}<div><span class="offer-type">${C[o.c]}</span><b>${esc(o.n)}</b><small>${o.pl} · ${o.r}</small><small><span class="seller-line">${o.s[3]?'<i class="on"></i>':''}${esc(o.s[0])}</span><span class="rating">★ ${o.s[1]}</span><span class="review-count"> · ${o.s[4]} отзывов</span><span class="availability"> · ${o.s[3]?'онлайн':'не в сети'}</span></small></div><div class="price">${money(o.p)}</div><div class="acts"><button data-fav="${o.id}" aria-label="В избранное" aria-pressed="${fav.has(o.id)}">${fav.has(o.id)?'♥':'♡'}</button><button class="pri" data-view="${o.id}">Подробнее</button><button class="quick-add" data-add="${o.id}" aria-label="Добавить в корзину" title="В корзину">＋</button></div></div>`;
 function render(){
  const g=route(),has=!isNaN(g);if(has)$('#fg').value=g; syncPlatforms();
  $('#popular').hidden=has;
@@ -283,7 +297,7 @@ document.addEventListener('click',e=>{
  if(d.cat){cat=cat==d.cat?-1:+d.cat;load();$('#list').scrollIntoView()}
  if(d.gc){const [g,c]=d.gc.split(',');cat=+c;$('#sug').hidden=1;location.hash==='#game-'+g?load():location.hash='game-'+g}
  if(d.fav){const i=+d.fav;fav.has(i)?fav.delete(i):fav.add(i);$('#dlg').close();render()}
- if(d.view){const o=O[d.view];show(`${art(o.g,G[o.g])}<h2>${esc(o.n)}</h2><p>${C[o.c]}, ${o.pl}, ${o.r}<br>Продавец ${esc(o.s[0])}: ★ ${o.s[1]}, отзывов ${o.s[4]}, сделок ${o.s[2]}</p>${o.description?'<p class="listing-description">'+esc(o.description)+'</p>':''}<p class="price">${money(o.p)}</p><button class="pri" data-add="${o.id}">В корзину</button>`)}
+ if(d.view){const o=O[d.view];show(`${productCover(o)}<h2>${esc(o.n)}</h2><p>${C[o.c]}, ${o.pl}, ${o.r}<br>Продавец ${esc(o.s[0])}: ★ ${o.s[1]}, отзывов ${o.s[4]}, сделок ${o.s[2]}</p>${o.description?'<p class="listing-description">'+esc(o.description)+'</p>':''}<p class="price">${money(o.p)}</p><button class="pri" data-add="${o.id}">В корзину</button>`)}
  if(d.add){cart.push(O[d.add]);$('#dlg').close();render();toast('Добавлено в корзину')}
  if(d.act=='cart')show('<h2>Корзина</h2>'+list(cart.map((o,i)=>`<p>${esc(o.n)}: ${money(o.p)} <button data-del="${i}">Убрать</button></p>`),'Корзина пуста. Выбери предложение в каталоге.')+(cart.length?`<p>Итого: <b>${money(cart.reduce((s,o)=>s+o.p,0))}</b></p><button class="pri" data-act="buy">Оформить демо-заказ</button>`:''));
  if(d.del){cart.splice(d.del,1);render();$('[data-act=cart]').click()}
