@@ -264,6 +264,7 @@ function detail(l) {
     info.append(node('h3', 'checkout-subheading', 'Характеристики предложения'), attributes);
   }
   if (l.autoDelivery) info.append(node('span', 'checkout-fast-tag', '⚡ Автоматическая доставка'));
+  if (l.autoDelivery) info.append(node('p', 'notice delivery-status-note', 'Продавец отметил автоматическую выдачу. Передача данных станет доступна после подключения оплаты и защищённого подтверждения заказа.'));
   const payment = node('section', 'payment-section');
   payment.append(node('h3', 'checkout-subheading', 'Способ оплаты'), node('p', 'muted payment-note', 'Оплата пока не подключена. Способы станут доступны после настройки платёжного сервиса.'));
   const methods = [
@@ -549,6 +550,7 @@ function openListing(l = null) {
   const form = $('#listing-form'); form.reset();
   $('#listing-title').textContent = l ? 'Редактировать объявление' : 'Новое объявление';
   if (l) for (const key of ['title', 'game', 'category', 'price', 'stock', 'server', 'dealType', 'seller', 'description', 'image']) form.elements[key].value = l[key] ?? '';
+  form.elements.autoDelivery.checked = Boolean(l?.autoDelivery);
   form.elements.autoDelivery.checked = Boolean(l?.autoDelivery);
   refreshOwnerGameFields(l?.gameFields || {});
   $('#listing-dialog').showModal();

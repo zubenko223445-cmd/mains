@@ -312,6 +312,7 @@
     <label>Игра<select name="game" required></select></label>
     <label>Категория<select name="category" required></select></label>
     <div id="owner-game-fields" class="dynamic-game-fields"></div>
+    <label class="setting-toggle delivery-mode-setting"><input name="autoDelivery" type="checkbox"><span><strong>Автоматическая доставка</strong><small>Покупатель увидит отметку на объявлении. Передача данных включится после подключения оплаты.</small></span></label>
     <div class="form-row"><label>Цена, ₽<input name="price" type="number" min="0.01" step="0.01" required></label><label>Количество<input name="stock" type="number" min="0" max="100000" required></label></div>
     <label>Продавец<input name="seller" required maxlength="60"></label>
     <label>Адрес фотографии<input name="image" type="url" placeholder="https://…"></label>
@@ -326,7 +327,7 @@
       <div id="seller-game-fields" class="dynamic-game-fields"></div>
       <div class="form-row"><label>Цена, ₽<input name="price" type="number" min="0.01" max="10000000" step="0.01" required></label><label>Остаток<input name="stock" type="number" min="0" max="100000" step="1" required></label></div>
       <div class="form-row"><label>Сервер или регион<input name="server" maxlength="80" placeholder="Например, EU / Сервер 1"></label><label>Формат предложения<select name="dealType"><option value="sale">Продажа</option><option value="rent">Аренда</option></select></label></div>
-      <label class="setting-toggle"><input name="autoDelivery" type="checkbox"> Автоматическая доставка</label>
+      <label class="setting-toggle delivery-mode-setting"><input name="autoDelivery" type="checkbox"><span><strong>Автоматическая доставка</strong><small>Покупатель увидит отметку на объявлении. Передача данных включится после подключения оплаты.</small></span></label>
       <label>Имя продавца<input name="seller" required maxlength="60"></label>
       <label>Фотография<input id="seller-image" type="file" accept="image/jpeg,image/png,image/webp"></label>
       <img id="seller-image-preview" class="seller-image-preview" alt="Предпросмотр фотографии" hidden>
