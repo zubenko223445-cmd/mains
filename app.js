@@ -31,7 +31,7 @@ let searchHistory = [];
 try { searchHistory = JSON.parse(localStorage.getItem('kvestli-search-history') || '[]'); if (!Array.isArray(searchHistory)) searchHistory = []; }
 catch { searchHistory = []; }
 const sellerWorkspace = initSellerWorkspace({ getState: () => state, toast, money });
-let cart = [], orderIds = [], ticketIds = [], favorites = [], page = 0, gamePage = 0, ownerTab = 'listings', modTab = 'pending', editing = '';
+let cart = [], orderIds = [], ticketIds = [], favorites = [], page = 0, gamePage = 0, ownerTab = 'listings', modTab = 'pending', editing = '', offerMode = 'all';
 let receipts = [];
 let ticketReceipts = [];
 let toastTimer;
@@ -180,6 +180,7 @@ function fillOptions() {
   for (const g of state.games) {
     option($('#game-filter'), g.id, g.name); option($('#listing-form').elements.game, g.id, g.name);
   }
+  $('#header-game-search').placeholder = 'Поиск по ' + state.games.length + ' играм';
 }
 function updateCartCount() { $('#cart-count').textContent = cart.reduce((n, x) => n + x.quantity, 0); }
 function addToCart(id) {
@@ -200,6 +201,9 @@ function product(l) {
   const body = node('div', 'product-body');
   const labels = node('div', 'product-labels');
   labels.append(node('span', 'tag', l.category));
+  labels.append(node('span', 'tag deal-tag', l.dealType === 'rent' ? 'Аренда' : 'Продажа'));
+  if (l.server) labels.append(node('span', 'tag server-tag', l.server));
+  if (l.autoDelivery) labels.append(node('span', 'tag delivery-tag', 'Автовыдача'));
   if (l.sample) labels.append(node('span', 'sample-label', 'Пример'));
   const favorite = button(favorites.includes(l.id) ? '♥' : '♡', () => {
     favorites = favorites.includes(l.id) ? favorites.filter(id => id !== l.id) : [...favorites, l.id];
@@ -222,7 +226,7 @@ function product(l) {
 }
 function detail(l) {
   const box = $('#product-detail'); box.replaceChildren(listingCover(l), node('h2', '', l.title),
-    node('p', 'muted', l.category + ' · ' + l.seller), node('p', '', l.description), node('p', 'price', money(l.price)));
+    node('p', 'muted', [l.category, l.dealType === 'rent' ? 'Аренда' : 'Продажа', l.server, l.seller].filter(Boolean).join(' · ')), node('p', '', l.description), node('p', 'price', money(l.price)));
   const source = game(l.game)?.storeUrl;
   if (source && /^https:\/\/apps\.apple\.com\//i.test(source)) {
     const link = node('a', 'art-source', 'Страница игры в App Store ↗');
@@ -255,12 +259,39 @@ function renderShop() {
   const q = $('#search').value.trim().toLocaleLowerCase(), cat = $('#category').value, g = $('#game-filter').value;
   const min = $('#price-min').value === '' ? 0 : Number($('#price-min').value);
   const max = $('#price-max').value === '' ? Infinity : Number($('#price-max').value);
+  const gameSelected = g !== '';
+  const selectedGame = gameSelected ? game(Number(g)) : null;
+  $('#shop-view').classList.toggle('game-selected', gameSelected);
+  const gamePanel = $('#game-market-panel');
+  gamePanel.hidden = !gameSelected;
+  if (selectedGame) {
+    $('#game-market-title').textContent = selectedGame.name;
+    const categoryRoot = $('#game-market-categories');
+    const gameListings = state.listings.filter(item => item.status === 'published' && item.game === Number(g));
+    const categories = [...new Set(gameListings.map(item => item.category))];
+    categoryRoot.replaceChildren(...(categories.length ? categories.map(category => {
+      const link = button(category, () => { $('#category').value = $('#category').value === category ? '' : category; page = 0; renderShop(); }, 'game-market-category');
+      if ($('#category').value === category) link.setAttribute('aria-current', 'page');
+      return link;
+    }) : [node('span', 'game-market-empty-category', 'Категории появятся вместе с предложениями')]));
+    const servers = [...new Set(gameListings.map(item => item.server).filter(Boolean))].sort((a,b) => a.localeCompare(b, 'ru'));
+    const serverSelect = $('#game-server-filter'), serverValue = serverSelect.value;
+    serverSelect.replaceChildren(new Option('Все серверы', ''), ...servers.map(server => new Option(server, server)));
+    serverSelect.value = servers.includes(serverValue) ? serverValue : '';
+    document.querySelectorAll('[data-offer-mode]').forEach(item => item.setAttribute('aria-pressed', String(item.dataset.offerMode === offerMode)));
+  }
   $('#category-chips').querySelectorAll('button').forEach(b => {
     b.setAttribute('aria-pressed', String(b.dataset.category === cat));
   });
+  const descriptionQuery = gameSelected ? $('#game-description-search').value.trim().toLocaleLowerCase() : '';
+  const combinedQuery = [q, descriptionQuery].filter(Boolean).join(' ');
   const items = state.listings.filter(l => l.status === 'published' && (!cat || l.category === cat)
     && (g === '' || l.game === Number(g)) && l.price >= min && l.price <= max
-    && (l.title + ' ' + game(l.game)?.name + ' ' + l.seller).toLocaleLowerCase().includes(q));
+    && (!gameSelected || !$('#game-server-filter').value || l.server === $('#game-server-filter').value)
+    && (!gameSelected || offerMode === 'all' || (l.dealType || 'sale') === offerMode)
+    && (!gameSelected || !$('#game-online-filter').checked || l.sellerOnline === true)
+    && (!gameSelected || !$('#game-auto-filter').checked || l.autoDelivery === true)
+    && (l.title + ' ' + l.description + ' ' + game(l.game)?.name + ' ' + l.seller).toLocaleLowerCase().includes(combinedQuery));
   const sort = $('#sort').value;
   if (sort === 'low') items.sort((a, b) => a.price - b.price);
   if (sort === 'high') items.sort((a, b) => b.price - a.price);
@@ -301,7 +332,8 @@ function renderGames() {
       }, 'game-directory-title');
       entry.append(open);
       const types = node('div', 'game-directory-types');
-      for (const category of state.categories.slice(0, 5)) {
+      const available = [...new Set(state.listings.filter(listing => listing.status === 'published' && listing.game === item.id).map(listing => listing.category))];
+      for (const category of available) {
         const categoryLink = button(category, () => {
           $('#game-filter').value = String(item.id); $('#category').value = category; $('#search').value = '';
           page = 0; location.hash = 'shop';
@@ -411,7 +443,8 @@ function openListing(l = null) {
   editing = l?.id || '';
   const form = $('#listing-form'); form.reset();
   $('#listing-title').textContent = l ? 'Редактировать объявление' : 'Новое объявление';
-  if (l) for (const key of ['title', 'game', 'category', 'price', 'stock', 'seller', 'description', 'image']) form.elements[key].value = l[key] ?? '';
+  if (l) for (const key of ['title', 'game', 'category', 'price', 'stock', 'server', 'dealType', 'seller', 'description', 'image']) form.elements[key].value = l[key] ?? '';
+  form.elements.autoDelivery.checked = Boolean(l?.autoDelivery);
   $('#listing-dialog').showModal();
 }
 function listingAdmin(l, moderate = false) {
@@ -500,7 +533,7 @@ function route() {
     if (link.getAttribute('href') === '#' + name) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
-  document.querySelector('.manage-menu').open = false;
+  document.querySelectorAll('.manage-menu, .profile-menu').forEach(menu => { menu.open = false; });
   if (name === 'shop') renderShop();
   if (name === 'games') renderGames();
   if (name === 'cart') renderCart();
@@ -573,7 +606,10 @@ function renderProfilePage() {
   $('#profile-order-count').textContent = String(receipts.length);
 }
 $('#search').oninput = $('#category').onchange = $('#game-filter').onchange = $('#sort').onchange = $('#price-min').oninput = $('#price-max').oninput = () => { page = 0; renderShop(); };
-$('#reset').onclick = () => { for (const s of ['#search', '#category', '#game-filter', '#price-min', '#price-max']) $(s).value = ''; $('#sort').value = 'new'; page = 0; renderShop(); };
+$('#game-server-filter').onchange = $('#game-online-filter').onchange = $('#game-auto-filter').onchange = $('#game-description-search').oninput = () => { page = 0; renderShop(); };
+document.querySelectorAll('[data-offer-mode]').forEach(item => item.onclick = () => { offerMode = item.dataset.offerMode; page = 0; renderShop(); });
+$('#game-sell-button').onclick = () => $('#new-listing').click();
+$('#reset').onclick = () => { for (const s of ['#search', '#category', '#game-filter', '#price-min', '#price-max', '#game-description-search']) $(s).value = ''; $('#game-server-filter').value = ''; $('#game-online-filter').checked = false; $('#game-auto-filter').checked = false; offerMode = 'all'; $('#sort').value = 'new'; page = 0; renderShop(); };
 $('#prev').onclick = () => { page--; renderShop(); };
 $('#next').onclick = () => { page++; renderShop(); };
 $('#game-search').oninput = () => { gamePage = 0; renderGames(); };
@@ -799,6 +835,8 @@ $('#owner-access-form').onsubmit = event => unlockPanel(event, 'owner');
 $('#moderation-access-form').onsubmit = event => unlockPanel(event, 'moderator');
 $('#listing-form').onsubmit = guarded(async e => {
   e.preventDefault(); const fields = Object.fromEntries(new FormData(e.currentTarget));
+  fields.autoDelivery = e.currentTarget.elements.autoDelivery.checked;
+  fields.game = Number(fields.game); fields.price = Number(fields.price); fields.stock = Number(fields.stock);
   await mutate({ ...fields, type: editing ? 'listing.update' : 'listing.create', id: editing });
   $('#listing-dialog').close(); renderAdmin(); renderShop(); toast(editing ? 'Изменения сохранены' : 'Объявление отправлено на проверку');
 });

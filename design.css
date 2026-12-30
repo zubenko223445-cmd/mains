@@ -726,3 +726,117 @@ main.shell { padding-top: 26px; }
 @media (prefers-reduced-motion: reduce) {
   .hero-art img { animation: none; }
 }
+.nav { gap: 16px; }
+.main-nav { gap: 3px; }
+.main-nav a, .main-nav summary { padding-inline: 8px; }
+.member-navigation { margin-left: auto; }
+.profile-menu { z-index: 20; }
+.profile-menu summary { min-height: 38px; padding: 3px 2px 3px 7px; }
+.profile-menu .profile-menu-avatar { width: 30px; height: 30px; border: 1px solid #e7e3f2; background: #272535; color: #fff; font-size: 14px; }
+.profile-menu .profile-popover { width: 220px; padding: 6px 0; border: 1px solid #e7e5ec; border-radius: 4px; box-shadow: 0 7px 20px #1715251a; }
+.profile-menu .profile-popover>a, .profile-menu .profile-popover>button { min-height: 34px; padding: 8px 13px; border: 0; border-radius: 0; color: #747384; background: #fff; font-size: 13px; }
+.profile-menu .profile-popover>a:hover, .profile-menu .profile-popover>button:hover { color: #6345d1; background: #f8f7fb; }
+.profile-guest { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; margin: 0 0 5px; padding: 9px 12px 11px; border-bottom: 1px solid #eeeef2; }
+.profile-guest strong { grid-column: 1 / -1; margin-bottom: 4px; color: #312f40; font-size: 12px; }
+.profile-menu .profile-guest>a { min-height: 30px; display: grid; place-items: center; padding: 6px; border: 1px solid #e6e4ec; border-radius: 5px; color: #6250b8; font-size: 12px; text-decoration: none; }
+.profile-menu .profile-guest>a:hover { background: #f3efff; }
+.profile-menu .header-dropdown { position: relative; }
+.profile-menu .header-dropdown summary { justify-content: space-between; min-height: 34px; padding: 8px 13px; border-radius: 0; color: #747384; font-size: 13px; }
+.profile-menu .header-dropdown summary:hover { background: #f8f7fb; }
+.profile-menu .header-dropdown>div { top: 0; right: calc(100% + 4px); }
+.profile-menu .header-dropdown .choice-menu button { min-height: 34px; padding: 7px 10px; }
+.game-market-panel { margin: 18px 0 20px; padding: 17px 18px; border: 1px solid #e8e6ed; border-radius: 10px; background: #fff; }
+.game-market-panel[hidden] { display: none; }
+#shop-view.game-selected #catalog-hero, #shop-view.game-selected #catalog-heading, #shop-view.game-selected #category-chips { display: none; }
+#shop-view.game-selected #category, #shop-view.game-selected #game-filter { display: none; }
+#shop-view.game-selected .game-market-panel { margin-top: 0; }
+.game-market-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 12px; }
+.game-market-heading .kicker { font-size: 10px; letter-spacing: .12em; }
+.game-market-heading h1 { margin: 3px 0 0; color: #252436; font-size: clamp(23px, 3vw, 31px); }
+.game-market-categories { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+.game-market-category { min-height: 30px; padding: 6px 11px; border: 1px solid #e8e5f0; border-radius: 20px; background: #fbfaff; color: #6547d3; font-size: 12px; }
+.game-market-category[aria-current="page"] { border-color: #7051dc; background: #7051dc; color: #fff; }
+.game-market-empty-category { color: #8c8a9a; font-size: 12px; }
+.game-market-filter-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.game-market-filter-row>label:first-child select { min-width: 130px; min-height: 36px; }
+.game-offer-modes { display: flex; gap: 2px; padding: 3px; border: 1px solid #e8e6ed; border-radius: 6px; background: #faf9fc; }
+.game-offer-modes button { min-height: 29px; padding: 5px 10px; border: 0; border-radius: 4px; background: transparent; color: #676577; font-size: 12px; }
+.game-offer-modes button[aria-pressed="true"] { background: #6d4bdb; color: #fff; }
+.inline-filter { min-height: 34px; display: flex; align-items: center; gap: 6px; padding: 0 9px; border: 1px solid #e8e6ed; border-radius: 5px; color: #555365; font-size: 11px; }
+.inline-filter input { width: 14px; height: 14px; margin: 0; accent-color: #704fe2; }
+.game-description-search { min-width: 175px; flex: 1; display: flex; align-items: center; gap: 6px; padding-right: 9px; border: 1px solid #e5e3ea; border-radius: 5px; color: #8b8999; }
+.game-description-search input { min-width: 0; width: 100%; min-height: 34px; border: 0; padding: 7px 9px; outline: 0; font-size: 12px; }
+.game-description-search span { font-size: 20px; }
+.game-directory-no-offers { color: #9897a5; font-size: 11px; }
+@media (max-width: 1050px) {
+  .nav { gap: 9px; }
+  .header-search { max-width: 285px; }
+  .main-nav a, .main-nav summary { padding-inline: 5px; font-size: 13px; }
+  .member-navigation { gap: 7px; }
+}
+@media (max-width: 760px) {
+  .nav { min-height: 54px; flex-wrap: wrap; }
+  .brand { font-size: 18px; }
+  .header-search { order: 3; flex-basis: 100%; max-width: none; min-width: 0; height: 36px; }
+  .main-nav { order: 4; }
+  .member-navigation { order: 5; margin: 0 auto 0 0; }
+  .topbar-actions { margin-left: auto; }
+  .cart-link { padding: 7px 8px; font-size: 12px; }
+  .manage-menu { display: none; }
+}
+@media (max-width: 500px) {
+  .member-navigation { width: 100%; justify-content: space-around; order: 6; }
+  .member-navigation a { padding: 6px 3px; }
+  .profile-menu .profile-menu-label { display: none; }
+  .game-market-panel { padding: 13px; }
+  .game-market-heading { align-items: flex-start; flex-direction: column; }
+  .game-market-filter-row { display: grid; grid-template-columns: 1fr 1fr; }
+  .game-market-filter-row>label:first-child, .game-description-search { grid-column: 1 / -1; }
+  .game-offer-modes { justify-content: center; }
+}
+/* Subtle depth on storefront content only; navigation and management panels stay flat. */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid #e7e1fa;
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 80% 15%, #eee9ff 0, transparent 45%), linear-gradient(128deg,#fff 12%,#f7f4ff 100%);
+  box-shadow: 0 14px 30px #35236f12, 0 3px 8px #35236f0a;
+  transform-style: preserve-3d;
+}
+.hero-copy { position: relative; z-index: 2; transform: translateZ(18px); }
+.hero-art {
+  transform: perspective(750px) rotateY(-10deg) rotateX(2deg) translateZ(14px);
+  box-shadow: -18px 20px 32px #3a2a731f, inset 0 0 0 1px #ffffffb0;
+}
+.hero-art img { filter: drop-shadow(0 16px 16px #3b2e6638); }
+.category-chip { box-shadow: 0 5px 0 #e4e0ee, 0 9px 17px #30245210; transition: transform .2s ease, box-shadow .2s ease, background .2s ease; }
+.category-chip:hover { transform: translateY(-3px) rotateX(5deg); box-shadow: 0 8px 0 #e2dcef, 0 15px 20px #30245218; }
+.category-chip[aria-pressed="true"] { box-shadow: 0 5px 0 #181721, 0 12px 20px #211a3c22; }
+#product-grid { perspective: 1200px; border-top: 0; gap: 9px; }
+.product {
+  position: relative;
+  border: 1px solid #e9e6f0;
+  border-radius: 11px;
+  transform: perspective(1100px) rotateX(0) translateY(0);
+  transform-style: preserve-3d;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
+  box-shadow: 0 3px 0 #eae7f0, 0 8px 16px #32244d0a;
+}
+.product:hover {
+  transform: perspective(1100px) rotateX(1deg) translateY(-3px);
+  border-color: #d4c9f5;
+  background: #fff;
+  box-shadow: 0 5px 0 #e3def0, 0 18px 25px #33254e17;
+}
+.product-cover { transform: translateZ(8px); box-shadow: 0 8px 14px #2018331a; }
+.product-body { transform: translateZ(5px); }
+.game-directory-card { padding: 7px 8px; border: 1px solid transparent; border-radius: 7px; transition: transform .18s ease, background .18s ease, box-shadow .18s ease; }
+.game-directory-card:hover { transform: translateY(-2px); border-color: #eeeaf8; background: #fff; box-shadow: 0 5px 13px #33254e0c; }
+.campaign-card { transform: perspective(900px) rotateX(0deg); transition: transform .2s ease, box-shadow .2s ease; box-shadow: 0 4px 0 #151527, 0 12px 22px #0909152c; }
+.campaign-card:hover { transform: perspective(900px) rotateX(1deg) translateY(-3px); box-shadow: 0 5px 0 #151527, 0 18px 28px #0909153d; }
+@media (prefers-reduced-motion: reduce) {
+  .category-chip, .product, .game-directory-card, .campaign-card { transition: none; }
+  .category-chip:hover, .product:hover, .game-directory-card:hover, .campaign-card:hover { transform: none; }
+}

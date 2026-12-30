@@ -20,24 +20,19 @@
           <summary>Помощь <span aria-hidden="true">⌄</span></summary>
           <div><a href="#rules">Правила площадки</a><a href="#support">Центр помощи</a><a href="#support" data-help-request>Отправить запрос</a><a href="#seller">Продавцам</a></div>
         </details>
-        <a href="#favorites">Избранное</a>
+        <a href="#games">Все игры</a>
       </nav>
-      <nav class="member-navigation" aria-label="Разделы аккаунта" hidden>
+      <nav class="member-navigation" aria-label="Разделы аккаунта">
         <a href="#orders">Покупки</a><a href="#messages">Сообщения</a><a href="#finance">Финансы</a>
       </nav>
       <div class="nav-actions topbar-actions">
-        <details class="header-dropdown language-dropdown">
-          <summary id="language-summary"><span aria-hidden="true">🇷🇺</span> <span id="language-label">По-русски</span> <span aria-hidden="true">⌄</span></summary>
-          <div class="choice-menu"><button type="button" data-language="ru">Русский <span>🇷🇺</span></button><button type="button" data-language="en">English <span>🇬🇧</span></button><button type="button" data-language="uk">Українська <span>🇺🇦</span></button></div>
-        </details>
-        <details class="header-dropdown currency-dropdown">
-          <summary id="currency-summary"><span id="currency-symbol">₽</span> <span id="currency-label">Рубли</span> <span aria-hidden="true">⌄</span></summary>
-          <div class="choice-menu"><button type="button" data-currency="RUB">Рубли <span>₽</span></button><button type="button" data-currency="USD">Доллары <span>$</span></button></div>
-        </details>
-        <a class="header-login" href="#account" data-account-tab="login">Войти</a>
-        <a class="header-register" href="#account" data-account-tab="register">Регистрация</a>
-        <details class="profile-menu" hidden><summary><span class="profile-menu-avatar">К</span><span id="profile-menu-name">Профиль</span><span aria-hidden="true">⌄</span></summary>
-          <div><a href="#profile">Мой профиль</a><a href="#settings">Настройки</a><button type="button" data-search-history-clear>Очистить историю поиска</button><button type="button" data-signout>Выйти</button></div>
+        <details class="profile-menu"><summary><span class="profile-menu-avatar">К</span><span class="profile-menu-label">Аккаунт</span><span aria-hidden="true">⌄</span></summary>
+          <div class="profile-popover"><div class="profile-guest"><strong>Добро пожаловать в Квестли</strong><a href="#account" data-account-tab="login">Войти</a><a href="#account" data-account-tab="register">Регистрация</a></div>
+            <a href="#profile">Профиль</a><a href="#settings">Настройки</a><a href="#favorites">Избранное</a>
+            <details class="header-dropdown language-dropdown"><summary id="language-summary"><span aria-hidden="true">🇷🇺</span> <span id="language-label">По-русски</span> <span aria-hidden="true">⌄</span></summary><div class="choice-menu"><button type="button" data-language="ru">Русский <span>🇷🇺</span></button><button type="button" data-language="en">English <span>🇬🇧</span></button><button type="button" data-language="uk">Українська <span>🇺🇦</span></button></div></details>
+            <details class="header-dropdown currency-dropdown"><summary id="currency-summary"><span id="currency-symbol">₽</span> <span id="currency-label">Рубли</span> <span aria-hidden="true">⌄</span></summary><div class="choice-menu"><button type="button" data-currency="RUB">Рубли <span>₽</span></button><button type="button" data-currency="USD">Доллары <span>$</span></button></div></details>
+            <button type="button" data-search-history-clear>Очистить историю поиска</button>
+          </div>
         </details>
         <a class="cart-link" href="#cart" aria-label="Корзина">Корзина <span id="cart-count">0</span></a>
         <details class="manage-menu"><summary>⋯</summary>
@@ -49,17 +44,26 @@
   <main class="shell">
     <div id="connection" class="notice" role="status" hidden></div>
     <section id="shop-view" class="view">
-      <div class="hero">
+      <div class="hero" id="catalog-hero">
         <div class="hero-copy">
           <span class="eyebrow">ИГРОВОЙ МАРКЕТПЛЕЙС</span>
           <h1>Найди своё<br><em>в игре</em></h1>
           <p>Игровые предметы, ключи и услуги в одном каталоге.</p>
           <label class="search"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></span><input id="search" type="search" placeholder="Поиск игры или товара" aria-label="Поиск игры или товара"></label>
-          <a class="hero-sell" id="seller-contact" href="#seller">Хотите продавать? Открыть кабинет →</a>
         </div>
         <div class="hero-art" aria-hidden="true"><img src="/brand/hero-art.svg" alt=""></div>
       </div>
-      <div class="section-head"><div><span class="kicker">КАТАЛОГ</span><h2>Предложения</h2></div><button id="new-listing" class="primary">＋ Разместить</button></div>
+      <div class="section-head" id="catalog-heading"><div><span class="kicker">КАТАЛОГ</span><h2>Предложения</h2></div><button id="new-listing" class="primary">＋ Разместить</button></div>
+      <section id="game-market-panel" class="game-market-panel" hidden>
+        <div class="game-market-heading"><div><span class="kicker">ПРЕДЛОЖЕНИЯ ПО ИГРЕ</span><h1 id="game-market-title"></h1></div><button id="game-sell-button" class="primary" type="button">＋ Продать аккаунт</button></div>
+        <nav id="game-market-categories" class="game-market-categories" aria-label="Категории игры"></nav>
+        <div class="game-market-filter-row"><label><span class="account-sr-only">Сервер</span><select id="game-server-filter" aria-label="Сервер"><option value="">Все серверы</option></select></label>
+          <div class="game-offer-modes" role="group" aria-label="Тип предложения"><button type="button" data-offer-mode="all" aria-pressed="true">Все</button><button type="button" data-offer-mode="sale" aria-pressed="false">Продажа</button><button type="button" data-offer-mode="rent" aria-pressed="false">Аренда</button></div>
+          <label class="inline-filter"><input type="checkbox" id="game-online-filter"> Только продавцы онлайн</label>
+          <label class="inline-filter"><input type="checkbox" id="game-auto-filter"> Автоматическая доставка</label>
+          <label class="game-description-search"><input id="game-description-search" type="search" placeholder="Поиск по описанию" aria-label="Поиск по описанию"><span aria-hidden="true">⌕</span></label>
+        </div>
+      </section>
       <div id="category-chips" class="category-chips" role="group" aria-label="Категории предложений"></div>
       <div class="filters">
         <select id="category" aria-label="Категория"><option value="">Все категории</option></select>
@@ -298,6 +302,8 @@
       <label>Название<input name="title" required maxlength="120"></label>
       <div class="form-row"><label>Игра<select name="game" required></select></label><label>Категория<select name="category" required></select></label></div>
       <div class="form-row"><label>Цена, ₽<input name="price" type="number" min="0.01" max="10000000" step="0.01" required></label><label>Остаток<input name="stock" type="number" min="0" max="100000" step="1" required></label></div>
+      <div class="form-row"><label>Сервер или регион<input name="server" maxlength="80" placeholder="Например, EU / Сервер 1"></label><label>Формат предложения<select name="dealType"><option value="sale">Продажа</option><option value="rent">Аренда</option></select></label></div>
+      <label class="setting-toggle"><input name="autoDelivery" type="checkbox"> Автоматическая доставка</label>
       <label>Имя продавца<input name="seller" required maxlength="60"></label>
       <label>Фотография<input id="seller-image" type="file" accept="image/jpeg,image/png,image/webp"></label>
       <img id="seller-image-preview" class="seller-image-preview" alt="Предпросмотр фотографии" hidden>

@@ -61,7 +61,8 @@ export function initSellerWorkspace({ getState, toast, money }) {
     ]) {
       form.elements[name].replaceChildren(...values.map(([value, label]) => new Option(label, value)));
     }
-    if (item) for (const key of ['title','game','category','price','stock','seller','description']) form.elements[key].value = item[key] ?? '';
+    if (item) for (const key of ['title','game','category','price','stock','server','dealType','seller','description']) form.elements[key].value = item[key] ?? '';
+    form.elements.autoDelivery.checked = Boolean(item?.autoDelivery);
     $('#seller-form-title').textContent = item ? 'Редактировать черновик' : 'Новое объявление';
     photoPreview();
     $('#seller-dialog').showModal();
@@ -89,7 +90,8 @@ export function initSellerWorkspace({ getState, toast, money }) {
   function fields() {
     const f = $('#seller-form');
     return { ...Object.fromEntries(new FormData(f)), game: Number(f.elements.game.value),
-      price: Number(f.elements.price.value), stock: Number(f.elements.stock.value), image };
+      price: Number(f.elements.price.value), stock: Number(f.elements.stock.value),
+      autoDelivery: f.elements.autoDelivery.checked, image };
   }
   async function saveDraft(submit) {
     if (busy) return;

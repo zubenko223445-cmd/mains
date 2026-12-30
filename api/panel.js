@@ -28,7 +28,11 @@ function validateListing(body) {
   if (image && !(image.length <= 180000 && (/^https:\/\//i.test(image) || /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(image)))) {
     throw new Error('Проверьте фотографию объявления.');
   }
-  return { game, price: Math.round(price * 100) / 100, stock, category: body.category,
+  const server = typeof body.server === 'string' ? body.server.trim() : '';
+  const dealType = body.dealType === 'rent' ? 'rent' : 'sale';
+  if (server.length > 80) throw new Error('Название сервера слишком длинное.');
+  return { game, price: Math.round(price * 100) / 100, stock, category: body.category, server, dealType,
+    autoDelivery: body.autoDelivery === true || body.autoDelivery === 'true' || body.autoDelivery === 'on',
     title: text(body.title,120), seller: text(body.seller,60), description: text(body.description,2000), image };
 }
 
