@@ -18,9 +18,8 @@
       <nav class="main-nav" aria-label="Основное меню">
         <details class="header-dropdown help-dropdown">
           <summary>Помощь <span aria-hidden="true">⌄</span></summary>
-          <div><a href="#rules">Правила площадки</a><a href="#support">Центр помощи</a><a href="#support" data-help-request>Отправить запрос</a><a href="#seller">Продавцам</a></div>
+          <div><a href="#rules">Правила площадки</a><a href="#support">Центр помощи</a><a href="#support" data-help-request>Отправить запрос</a></div>
         </details>
-        <a href="#games">Все игры</a>
       </nav>
       <nav class="member-navigation" aria-label="Разделы аккаунта">
         <a href="#orders">Покупки</a><a href="#messages">Сообщения</a><a href="#finance">Финансы</a>
@@ -34,7 +33,6 @@
             <button type="button" data-search-history-clear>Очистить историю поиска</button>
           </div>
         </details>
-        <a class="cart-link" href="#cart" aria-label="Корзина">Корзина <span id="cart-count">0</span></a>
         <details class="manage-menu"><summary>⋯</summary>
           <div><a href="#owner">Панель владельца</a><a href="#moderation">Панель модератора</a><a href="#support">Поддержка</a></div>
         </details>
@@ -198,7 +196,7 @@
     <section id="orders-view" class="view" hidden><div class="section-head"><div><span class="kicker">ПОКУПКА</span><h1>Мои заказы</h1></div></div><p class="muted">Заказы, оформленные в этом браузере.</p><div id="orders-content"></div></section>
     <section id="messages-view" class="view" hidden>
       <div class="section-head"><div><span class="kicker">КВЕСТЛИ ID</span><h1>Сообщения</h1></div></div>
-      <div class="inbox-layout"><aside class="inbox-list"><h2>Диалоги</h2><div id="inbox-conversations" class="inbox-conversations"></div></aside><div class="inbox-empty"><div class="inbox-bubble" aria-hidden="true">••</div><h2>Здесь будут ваши диалоги</h2><p>Начните с покупки или откройте обращение в поддержку.</p><a class="primary" href="#shop">Перейти в каталог</a><span class="muted">Чат покупателя с продавцом появится после подключения аккаунтов.</span></div></div>
+      <div class="inbox-layout"><aside class="inbox-list"><h2>Диалоги</h2><div id="inbox-conversations" class="inbox-conversations"></div></aside><div class="inbox-empty"><div class="inbox-bubble" aria-hidden="true">••</div><h2>Здесь будут ваши диалоги</h2><p>Начните с покупки или откройте обращение в поддержку.</p><a class="primary" href="#games">Перейти в каталог</a><span class="muted">Чат покупателя с продавцом появится после подключения аккаунтов.</span></div></div>
     </section>
     <section id="finance-view" class="view" hidden>
       <div class="section-head"><div><span class="kicker">КВЕСТЛИ ID</span><h1>Финансы</h1></div></div>
@@ -207,10 +205,24 @@
     </section>
     <section id="settings-view" class="view" hidden>
       <div class="section-head"><div><span class="kicker">КВЕСТЛИ ID</span><h1>Настройки</h1></div></div>
-      <div class="settings-layout"><nav class="settings-menu" aria-label="Настройки аккаунта"><button type="button" data-settings-section="personal" aria-current="page">Личное</button><button type="button" data-settings-section="settings-notifications">Уведомления</button><button type="button" data-settings-section="settings-security">Безопасность</button></nav><div class="settings-content"><section id="personal"><h2>Личная информация</h2><p class="muted">Изменения сохраняются в этом браузере до подключения аккаунта.</p><form id="profile-settings-form" class="form-card"><label>Имя профиля<input name="name" maxlength="40" placeholder="Например, PlayerOne"></label><label>Почта<input name="email" type="email" maxlength="254" placeholder="name@example.com"></label><button class="primary">Сохранить настройки</button></form></section><section id="settings-notifications"><h2>Уведомления</h2><label class="setting-toggle"><input type="checkbox" checked> Уведомления о заказах</label><label class="setting-toggle"><input type="checkbox"> Новости и предложения</label></section><section id="settings-security"><h2>Безопасность</h2><p class="muted">Смена пароля и двухфакторная защита станут доступны после подключения авторизации.</p><button type="button" disabled>Настроить двухфакторную защиту</button></section></div></div>
+      <div class="settings-content account-settings">
+        <section id="personal" class="settings-block"><h2 class="settings-block-title">Личное</h2><div class="settings-block-body">
+          <div class="settings-personal-row"><button type="button" class="settings-avatar-button" id="settings-avatar-button" aria-label="Изменить аватарку"><img id="settings-avatar-image" src="/brand/mark.svg" alt="Аватар профиля"></button><input id="settings-avatar-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+            <div class="settings-actions"><button type="button" id="settings-avatar-change">Изменить аватарку</button><button type="button" disabled title="Доступно после подключения входа">Изменить пароль</button><button type="button" disabled title="Доступно после подключения входа">Привязать почту</button><button type="button" disabled title="Доступно после подключения входа">Настроить 2FA</button><button type="button" disabled title="Платёжный сервис ещё не подключён">Карты и кошельки</button></div>
+          </div>
+          <form id="profile-settings-form" class="settings-profile-form"><label>Имя профиля<input name="name" maxlength="40" placeholder="Например, PlayerOne"></label><label>Почта<input name="email" type="email" maxlength="254" placeholder="name@example.com"></label><button class="primary">Сохранить профиль</button><p class="settings-local-note">Аватар и имя пока сохраняются в этом браузере.</p></form>
+        </div></section>
+        <section id="settings-notifications" class="settings-block"><h2 class="settings-block-title">Оповещения</h2><div class="settings-block-body">
+          <p class="notice settings-notice"><span aria-hidden="true">ⓘ</span> Мы будем оповещать вас о непрочитанных сообщениях и событиях заказа.</p>
+          <article class="notification-option"><div class="notification-icon telegram-icon" aria-hidden="true">➤</div><div><h3>Telegram</h3><p>Уведомления о новых сообщениях и заказах через Telegram.</p><p class="notification-state">Привязка Telegram станет доступна после подключения входа.</p><button type="button" disabled>Включить</button></div></article>
+          <article class="notification-option"><div class="notification-icon push-icon" aria-hidden="true">♧</div><div><h3>Push-уведомления</h3><p>Получайте уведомления браузера о событиях аккаунта.</p><button type="button" disabled>Включить</button></div></article>
+          <article class="notification-option"><div class="notification-icon email-icon" aria-hidden="true">@</div><div><h3>Оповещения по электронной почте</h3><p>Письма о заказах отправляются на почту, привязанную к аккаунту.</p><button type="button" disabled>Включить</button></div></article>
+        </div></section>
+        <section id="settings-security" class="settings-block"><h2 class="settings-block-title">Безопасность</h2><div class="settings-block-body"><p class="muted">Смена пароля и двухфакторная защита появятся после подключения авторизации.</p></div></section>
+      </div>
     </section>
     <section id="profile-view" class="view" hidden>
-      <div class="profile-cover"><img src="/brand/hero-art.svg" alt=""></div><div class="profile-identity"><div class="profile-large-avatar">К</div><div><h1 id="profile-page-name">Профиль Квестли</h1><p class="muted">Участник площадки</p></div><a class="secondary" href="#settings">Настройки профиля</a></div><div class="profile-overview"><article><span>Дата регистрации</span><strong>После входа</strong></article><article><span>Покупки</span><strong id="profile-order-count">0</strong></article><article><span>Отзывы</span><strong>Пока нет</strong></article></div><p class="notice">Публичный профиль продавца и рейтинги появятся после подключения аккаунтов и отзывов.</p>
+      <div class="profile-cover"><img src="/brand/hero-art.svg" alt=""></div><div class="profile-identity"><div class="profile-large-avatar"><img id="profile-page-avatar" src="/brand/mark.svg" alt="Аватар профиля"></div><div><h1 id="profile-page-name">Профиль Квестли</h1><p class="muted">Участник площадки</p></div><a class="secondary" href="#settings">Настройки профиля</a></div><div class="profile-overview"><article><span>Дата регистрации</span><strong>После входа</strong></article><article><span>Покупки</span><strong id="profile-order-count">0</strong></article><article><span>Отзывы</span><strong>Пока нет</strong></article></div><p class="notice">Публичный профиль продавца и рейтинги появятся после подключения аккаунтов и отзывов.</p>
     </section>
     <section id="owner-view" class="view" hidden>
       <div class="section-head"><div><span class="kicker">УПРАВЛЕНИЕ</span><h1>Панель владельца</h1></div><button id="owner-new" class="primary">＋ Объявление</button></div>

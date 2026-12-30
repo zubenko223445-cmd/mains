@@ -182,7 +182,7 @@ function fillOptions() {
   }
   $('#header-game-search').placeholder = 'Поиск по ' + state.games.length + ' играм';
 }
-function updateCartCount() { $('#cart-count').textContent = cart.reduce((n, x) => n + x.quantity, 0); }
+function updateCartCount() { const count = $('#cart-count'); if (count) count.textContent = cart.reduce((n, x) => n + x.quantity, 0); }
 function addToCart(id) {
   const l = listing(id); if (!l || !l.stock) return toast('Товар закончился.');
   const entry = cart.find(x => x.id === id);
@@ -225,15 +225,67 @@ function product(l) {
   body.append(bottom); card.append(body); return card;
 }
 function detail(l) {
-  const box = $('#product-detail'); box.replaceChildren(listingCover(l), node('h2', '', l.title),
-    node('p', 'muted', [l.category, l.dealType === 'rent' ? 'Аренда' : 'Продажа', l.server, l.seller].filter(Boolean).join(' · ')), node('p', '', l.description), node('p', 'price', money(l.price)));
+  const box = $('#product-detail'); box.replaceChildren();
+  const layout = node('div', 'checkout-layout'), main = node('div', 'checkout-main'), sellerPanel = node('aside', 'checkout-seller-panel');
+  const cover = listingCover(l); cover.classList.add('checkout-cover');
+  const info = node('div', 'checkout-listing-info');
+  const title = game(l.game)?.name || 'Игровое предложение';
+  info.append(node('span', 'kicker', 'ОФОРМЛЕНИЕ ЗАКАЗА'), node('h2', '', l.title));
+  const facts = node('div', 'checkout-facts');
+  for (const [label, value] of [['Игра', title], ['Категория', l.category], ['Сервер', l.server || 'Не указан'], ['Тип', l.dealType === 'rent' ? 'Аренда' : 'Продажа']]) {
+    const item = node('div', 'checkout-fact'); item.append(node('span', '', label), node('strong', '', value)); facts.append(item);
+  }
+  info.append(facts, node('h3', 'checkout-subheading', 'Описание'), node('p', 'checkout-description', l.description));
+  if (l.autoDelivery) info.append(node('span', 'checkout-fast-tag', '⚡ Автоматическая доставка'));
+  const payment = node('section', 'payment-section');
+  payment.append(node('h3', 'checkout-subheading', 'Способ оплаты'), node('p', 'muted payment-note', 'Оплата пока не подключена. Способы станут доступны после настройки платёжного сервиса.'));
+  const methods = [
+    ['▰','Банковская карта RU'],['▰','СБП (оплата по QR)'],['●','Apple Pay'],['G','Google Pay'],
+    ['▰','Банковская карта BY'],['▰','ЕРИП (Беларусь)'],['◇','USDT TRC20'],['Ł','Litecoin']
+  ];
+  const methodList = node('div', 'payment-method-list');
+  for (const [icon, name] of methods) {
+    const row = node('button', 'payment-method', ''); row.type = 'button'; row.disabled = true;
+    row.append(node('span', 'payment-method-icon', icon), node('span', 'payment-method-name', name), node('span', 'payment-method-state', 'Недоступно'));
+    methodList.append(row);
+  }
+  payment.append(methodList);
+  const quantitySection = node('section', 'checkout-quantity-section');
+  const multiple = button('Купить несколько штук', () => { quantityWrap.hidden = false; quantity.focus(); }, 'checkout-multiple');
+  const quantityWrap = node('div', 'checkout-quantity-row'); quantityWrap.hidden = true;
+  const quantityLabel = node('label', '', 'Количество');
+  const quantity = node('input'); quantity.type = 'number'; quantity.min = '1'; quantity.max = String(Math.max(1, l.stock)); quantity.step = '1'; quantity.value = '1'; quantity.setAttribute('aria-label','Количество товара'); quantityLabel.append(quantity);
+  const total = node('strong', 'checkout-total', money(l.price));
+  quantity.oninput = () => { const amount = Math.max(1, Math.min(l.stock || 1, Math.floor(Number(quantity.value) || 1))); quantity.value = String(amount); total.textContent = money(l.price * amount); };
+  quantityWrap.append(quantityLabel, node('span', 'checkout-times', '×'), total);
+  quantitySection.append(multiple, quantityWrap);
+  const buy = button('Купить', () => {
+    const count = Math.max(1, Math.min(l.stock || 1, Math.floor(Number(quantity.value) || 1)));
+    summary.replaceChildren(node('span','kicker','ПРОВЕРЬТЕ ДЕТАЛИ'),node('h2','','Подтверждение заказа'));
+    for (const [label, value] of [['Игра',title],['Категория',l.category],['Продавец',l.seller],['Количество',String(count)],['Сумма',money(l.price*count)]]) {
+      const row = node('p','confirmation-row'); row.append(node('span','',label),node('strong','',value)); summary.append(row);
+    }
+    summary.append(node('p','notice','Платёжный сервис не подключён, поэтому заказ и списание средств пока недоступны.'));
+    buy.hidden = true; confirmationActions.hidden = false; payment.hidden = true; quantitySection.hidden = true;
+  }, 'primary checkout-buy');
+  if (!l.stock) buy.disabled = true;
+  const confirmationActions = node('div', 'checkout-confirmation-actions'); confirmationActions.hidden = true;
+  const back = button('← Назад к предложению', () => { summary.hidden = true; payment.hidden = false; quantitySection.hidden = false; buy.hidden = false; confirmationActions.hidden = true; }, 'checkout-back');
+  const pay = button('Оплатить ' + money(l.price), () => {}, 'primary'); pay.disabled = true;
+  confirmationActions.append(back, pay);
+  const summary = node('section', 'checkout-confirmation'); summary.hidden = true;
+  main.append(cover, info, payment, quantitySection, buy, confirmationActions, summary);
+  const avatar = node('div', 'checkout-seller-avatar', l.seller.slice(0,1).toUpperCase());
+  const online = l.sellerOnline === true;
+  sellerPanel.append(node('div','checkout-seller-head', ''), node('h3','checkout-seller-name',l.seller), node('span',online?'seller-online':'seller-offline',online?'Онлайн':'Продавец'));
+  sellerPanel.firstChild.append(avatar, node('span','','Профиль продавца'));
+  sellerPanel.append(node('div','checkout-seller-rating','Рейтинг продавца появится после подключения отзывов.'), node('div','checkout-chat-placeholder','Переписка с продавцом станет доступна после подключения аккаунтов.'));
+  layout.append(main,sellerPanel); box.append(layout);
   const source = game(l.game)?.storeUrl;
   if (source && /^https:\/\/apps\.apple\.com\//i.test(source)) {
     const link = node('a', 'art-source', 'Страница игры в App Store ↗');
-    link.href = source; link.target = '_blank'; link.rel = 'noopener'; box.append(link);
+    link.href = source; link.target = '_blank'; link.rel = 'noopener'; main.append(link);
   }
-  const add = button('В корзину', () => { addToCart(l.id); $('#product-dialog').close(); }, 'primary');
-  add.disabled = !l.stock; box.append(add);
   const report = button('Пожаловаться на объявление', guarded(async () => {
     const email = prompt('Почта для ответа поддержки');
     if (!email) return;
@@ -597,12 +649,14 @@ function renderProfileSettings() {
   const form = $('#profile-settings-form');
   form.elements.name.value = saved.name || '';
   form.elements.email.value = saved.email || '';
+  $('#settings-avatar-image').src = saved.avatar || '/brand/mark.svg';
 }
 function renderProfilePage() {
   let saved = {}; try { saved = JSON.parse(localStorage.getItem('kvestli-profile-settings') || '{}'); } catch {}
   const name = saved.name || 'Профиль Квестли';
   $('#profile-page-name').textContent = name;
-  $('#profile-menu-name').textContent = saved.name || 'Профиль';
+  $('#profile-page-avatar').src = saved.avatar || '/brand/mark.svg';
+  const menuName = $('#profile-menu-name'); if (menuName) menuName.textContent = saved.name || 'Профиль';
   $('#profile-order-count').textContent = String(receipts.length);
 }
 $('#search').oninput = $('#category').onchange = $('#game-filter').onchange = $('#sort').onchange = $('#price-min').oninput = $('#price-max').oninput = () => { page = 0; renderShop(); };
@@ -799,8 +853,27 @@ document.addEventListener('click', event => { if (!event.target.closest('.header
 $('#search').onkeydown = event => { if (event.key === 'Enter') addSearchHistory(event.currentTarget.value); };
 $('#profile-settings-form').onsubmit = event => {
   event.preventDefault(); const values = Object.fromEntries(new FormData(event.currentTarget));
-  localStorage.setItem('kvestli-profile-settings', JSON.stringify(values)); renderProfilePage(); toast('Настройки сохранены в этом браузере');
+  let previous = {}; try { previous = JSON.parse(localStorage.getItem('kvestli-profile-settings') || '{}'); } catch {}
+  localStorage.setItem('kvestli-profile-settings', JSON.stringify({ ...previous, ...values })); renderProfilePage(); toast('Настройки сохранены в этом браузере');
 };
+const avatarInput = $('#settings-avatar-file');
+$('#settings-avatar-button').onclick = $('#settings-avatar-change').onclick = () => avatarInput.click();
+avatarInput.onchange = guarded(async event => {
+  const file = event.currentTarget.files?.[0]; if (!file) return;
+  if (!['image/jpeg','image/png','image/webp'].includes(file.type)) { toast('Выберите PNG, JPEG или WebP.'); return; }
+  const bitmap = await createImageBitmap(file);
+  const canvas = document.createElement('canvas');
+  const scale = Math.min(1, 256 / Math.max(bitmap.width, bitmap.height));
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale)); canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height); bitmap.close();
+  const avatar = canvas.toDataURL('image/jpeg', .78);
+  try {
+    const saved = JSON.parse(localStorage.getItem('kvestli-profile-settings') || '{}');
+    localStorage.setItem('kvestli-profile-settings', JSON.stringify({ ...saved, avatar }));
+    renderProfileSettings(); renderProfilePage(); toast('Аватар обновлён в этом браузере');
+  } catch { toast('Не удалось сохранить аватар. Попробуйте изображение поменьше.'); }
+  event.currentTarget.value = '';
+});
 document.querySelectorAll('[data-settings-section]').forEach(button => button.onclick = () => {
   document.querySelectorAll('[data-settings-section]').forEach(item => item.removeAttribute('aria-current'));
   button.setAttribute('aria-current', 'page');
